@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.sqlite
+*.sqlite-*
+*.db
+# never commit the assessment document
+*.pdf
+.streamlit/secrets.toml
