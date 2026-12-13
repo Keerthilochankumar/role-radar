@@ -96,7 +96,7 @@
       vertical-align: -2px; margin-right: 7px;
     }
 
-    /* CRM Breadcrumb, Recent Briefs, Employer Avatars & Toast */
+    /* CRM Breadcrumb, Employer Avatars & Toast */
     .crumb {
       font-size: 0.74rem; color: var(--muted);
       display: inline-flex; align-items: center; gap: 6px;
@@ -104,18 +104,6 @@
       border-left: 1px solid var(--line);
     }
     @media (max-width: 720px) { .crumb { display: none; } }
-    .recent-list { display: grid; gap: 6px; }
-    .recent-item {
-      width: 100%; text-align: left;
-      border: 1px solid var(--line); background: var(--surface2);
-      border-radius: var(--r-sm); padding: 8px 10px;
-      cursor: pointer; color: var(--ink);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease), transform 0.12s var(--ease);
-    }
-    .recent-item:hover { border-color: var(--indigo); background: var(--indigo-bg); transform: translateX(2px); }
-    .recent-item-title { font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .recent-item-meta { font-size: 0.7rem; color: var(--muted); font-family: var(--mono); }
     .emp-strip { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; }
     .emp-pill {
       display: inline-flex; align-items: center; gap: 7px;
@@ -1705,7 +1693,6 @@
     renderProfileUi();
     loadProfilePreferences();
     loadProfileHistory();
-    renderRecentBriefs();
     const ctypeBadgeCls = { product: "b-indigo", service: "b-teal", startup: "b-ok", enterprise: "b-indigo", staffing: "b-warn", unknown: "b-muted" };
 
     function showError(msg) { $("error-banner").textContent = msg; $("error-banner").classList.remove("hidden"); }

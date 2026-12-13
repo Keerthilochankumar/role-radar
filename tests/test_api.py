@@ -333,3 +333,20 @@ async def test_json_file_store_adelete_persists_to_disk(tmp_path: Any) -> None:
 
     reloaded = JsonFileStore(store_file)
     assert await reloaded.aget(("priya_in", "preferences"), "currency") is None
+
+
+def test_frontend_has_no_dangling_dom_ids_or_removed_helpers() -> None:
+    import re
+    from pathlib import Path
+
+    html = Path("frontend/index.html").read_text(encoding="utf-8")
+    match = re.search(r"<script>(.*)</script>", html, re.DOTALL)
+    assert match is not None
+    script = match.group(1)
+
+    dom_ids = set(re.findall(r'id="([^"]+)"', html))
+    referenced_ids = set(re.findall(r'\$\("([^"]+)"\)', script))
+    assert referenced_ids - dom_ids == set()
+
+    for removed in ("renderRecentBriefs", "saveRecentBrief", "loadRecentBriefs", "user-id-input"):
+        assert removed not in html
