@@ -412,6 +412,7 @@ async def fetch_serpapi_jobs(
     employment_type: str = "any",
     work_mode: str = "any",
     experience_level: str = "any",
+    distance_km: int | None = None,
     api_key: str | None = None,
     timeout_seconds: float | None = None,
 ) -> dict[str, Any]:
@@ -448,6 +449,8 @@ async def fetch_serpapi_jobs(
     }
     if location.strip():
         base_params["location"] = location.strip()
+    if distance_km is not None and distance_km > 0:
+        base_params["lrad"] = str(int(distance_km))
 
     postings: list[JobPosting] = []
     next_token: str | None = None

@@ -18,6 +18,7 @@ from src.agent.filters import (
     compute_match_score,
     employment_type_matches,
     experience_matches,
+    location_match_tier,
     location_matches,
     parse_created_datetime,
 )
@@ -52,6 +53,7 @@ __all__ = [
     "employment_type_matches",
     "experience_matches",
     "filter_outliers_iqr",
+    "location_match_tier",
     "location_matches",
     "normalize_salary_annual",
     "verify_brief_grounding",
@@ -481,14 +483,24 @@ def compute_market_metrics(
             notes=comp_notes,
         )
 
-    # Skills: count each canonical skill at most once per posting; strip exact target-role echo.
+    # Skills: count each canonical skill at most once per posting; strip role & license/degree echoes.
     role_echo = target_role.strip().lower()
+    role_echoes = (
+        {
+            role_echo,
+            f"{role_echo} license",
+            f"{role_echo} certification",
+            f"{role_echo} degree",
+        }
+        if role_echo
+        else set()
+    )
     skill_counter: Counter[str] = Counter()
     for pos in range(rel_count):
         seen_in_posting: set[str] = set()
         for raw_skill in skills_by_pos.get(pos, []):
             canon = canonicalize_skill(raw_skill, synonym_map)
-            if not canon or (role_echo and canon.lower() == role_echo):
+            if not canon or canon.lower() in role_echoes:
                 continue
             if canon not in seen_in_posting:
                 seen_in_posting.add(canon)

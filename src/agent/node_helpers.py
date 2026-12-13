@@ -103,6 +103,7 @@ def serpapi_cache_key(call_args: dict[str, Any]) -> str:
         str(call_args.get("work_mode") or "any").strip().lower(),
         str(call_args.get("experience_level") or "any").strip().lower(),
         str(call_args.get("max_days_old") or ""),
+        str(call_args.get("distance_km") or ""),
     ]
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:32]
 

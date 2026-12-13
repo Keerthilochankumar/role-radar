@@ -1,10 +1,11 @@
 {
   "mode": "live",
   "raw_request": "Data Analyst in Bangalore, India",
-  "retry_count": 0,
-  "indexed_market_count": 19,
-  "fetched_count": 19,
+  "retry_count": 2,
+  "indexed_market_count": 12,
+  "fetched_count": 14,
   "run_notes": [
-    "Narrow filter fallback applied: Strict filters matched only 4 postings out of 14 relevant postings in the market. Expanded Posted Within: 30 days \u2192 90 days, Location Scope: Bangalore \u2192 Metro / Remote \u2192 14 postings."
+    "Broaden retry 1: widened title variants to ['Data Analyst', 'Business Analyst', 'Data Analytics Specialist'].",
+    "Broaden retry 2: sent lrad=100 km, max_days_old=90, widened location to 'India'."
   ]
 }

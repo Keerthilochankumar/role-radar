@@ -2,118 +2,86 @@
   "role": "Data Analyst",
   "location": "Bangalore, India",
   "country_code": "in",
-  "generated_at": "2026-12-13T17:50:21.204929+00:00",
-  "summary": "Analysis of the Data Analyst market in Bangalore, India reveals 14 matching postings across 12 unique employers (expanded from 4 strict matches; see Run Notes). Compensation is disclosed in 42.9% of postings, showing a median salary of INR 570,000.",
+  "generated_at": "2026-12-13T18:10:34.400892+00:00",
+  "summary": "The talent market for Data Analysts in Bangalore, India features 8 matching postings indexed across 8 unique employers, with 2 postings added in the last 7 days. Compensation transparency is low at 25.0 percent, and core technical requirements center heavily on Python and SQL.",
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "The market features 12 unique employers competing across 14 matching postings with a 7-day freshness velocity of 14.3% (2 recent postings) and heavy reliance on core skills like SQL present in 92.9% of postings."
+    "reason": "8 unique employers are actively hiring across 8 relevant postings with moderate velocity (2 posted in the last 7 days), creating steady competition for qualified talent against a low 25.0 percent salary disclosure rate."
   },
   "recommendations": {
     "suggested_title": "Data Analyst",
-    "salary_band": "INR 426,000 - INR 1,578,000 (P25 to P75)",
+    "salary_band": "Disclosed median is INR 228,000 annually (based on 2 disclosed postings with a 25.0 percent disclosure rate; gather additional internal compensation benchmarks before locking a budget)",
     "top_skills_to_lead": [
-      "SQL",
       "Python",
+      "SQL",
       "Microsoft Excel",
-      "Power BI",
-      "Tableau"
+      "Power BI"
     ],
-    "ad_strategy_note": "With a salary disclosure rate of 42.9% across 6 disclosed postings, explicitly including compensation ranges will help capture attention against competitor listings. Emphasize SQL and Python proficiency to attract qualified candidates."
+    "ad_strategy_note": "Highlight Python, SQL, and Excel prominently in job descriptions. Given the low salary disclosure rate, including a competitive salary range in postings will help attract high-intent candidates faster."
   },
   "insights": [
     {
-      "category": "Skill Demand",
-      "statement": "SQL is the dominant technical requirement, appearing in 92.9% of the relevant postings.",
+      "category": "Compensation",
+      "statement": "Compensation data is disclosed in only 2 of the 8 matching postings (25.0 percent disclosure rate), showing a flat median, 25th percentile, and 75th percentile of INR 228,000 annually.",
       "confidence": "Low",
-      "supporting_postings_count": 13
+      "supporting_postings_count": 2
     },
     {
-      "category": "Skill Demand",
-      "statement": "Python is required across 64.3% of the matching postings.",
+      "category": "Skills",
+      "statement": "Python and SQL are the most critical technical skills, each appearing in 6 of the 8 matching postings (75.0 percent).",
       "confidence": "Low",
-      "supporting_postings_count": 9
+      "supporting_postings_count": 6
     },
     {
       "category": "Employer Landscape",
-      "statement": "TE Connectivity is the most active employer in the market with 3 postings.",
+      "statement": "Hiring demand is distributed across 8 unique employers including Capital One Financial, Kotak Mahindra Bank, Stripe, and Deloitte Digital India, with enterprise companies representing 37.5 percent (3 of 8) of postings.",
       "confidence": "Low",
-      "supporting_postings_count": 3
+      "supporting_postings_count": 8
     }
   ],
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "indexed_market_count": 19,
-    "total_fetched": 19,
-    "postings_analyzed": 14,
-    "retries_used": 0,
+    "indexed_market_count": 14,
+    "total_fetched": 14,
+    "postings_analyzed": 8,
+    "retries_used": 2,
     "predicted_salaries_excluded": 0,
     "active_filters": {},
-    "filter_relaxation": {
-      "strict_match_count": 4,
-      "expanded_match_count": 14,
-      "reason": "Strict filters matched only 4 postings out of 14 relevant postings in the market.",
-      "changes": [
-        "Posted Within: 30 days → 90 days",
-        "Location Scope: Bangalore → Metro / Remote"
-      ],
-      "relaxed_keys": {
-        "max_days_old": "30d → 90d",
-        "location": "Bangalore → Metro / Remote"
-      }
-    },
+    "filter_relaxation": null,
     "assumptions": [
-      "Narrow filter fallback: strict filters matched 4/14 relevant postings; expanded Posted Within: 30 days → 90 days, Location Scope: Bangalore → Metro / Remote to analyze 14 postings.",
-      "2 non-annual salary figure(s) annualized via heuristics."
+      "Filtered out 1 out-of-area/remote-bleed posting(s) outside Bangalore."
     ],
     "warnings": [
-      "Narrow filter fallback applied: Strict filters matched only 4 postings out of 14 relevant postings in the market. Expanded Posted Within: 30 days → 90 days, Location Scope: Bangalore → Metro / Remote → 14 postings."
+      "Broaden retry 1: widened title variants to ['Data Analyst', 'Business Analyst', 'Data Analytics Specialist'].",
+      "Broaden retry 2: sent lrad=100 km, max_days_old=90, widened location to 'India'."
     ],
     "token_usage": {
-      "input_tokens": 9607,
-      "output_tokens": 2516,
-      "total_tokens": 12123
+      "input_tokens": 8616,
+      "output_tokens": 2442,
+      "total_tokens": 11058
     },
     "node_latencies_ms": {
-      "intake_request": 939.92,
-      "plan_search": 1084.61,
-      "fetch_postings": 17710.41,
-      "analyze_batch": 4199.08,
-      "merge_analysis": 470.41,
-      "write_brief": 1880.62
+      "intake_request": 1477.18,
+      "plan_search": 1342.95,
+      "fetch_postings": 24536.24,
+      "broaden_search": 0.11,
+      "analyze_batch": 3180.77,
+      "merge_analysis": 613.97,
+      "write_brief": 2246.35
     },
-    "estimated_cost_usd": 0.002951
+    "estimated_cost_usd": 0.002758
   },
   "metrics": {
-    "indexed_market_count": 19,
-    "total_fetched": 19,
-    "pre_filter_relevant_count": 14,
-    "relevant_postings": 14,
+    "indexed_market_count": 14,
+    "total_fetched": 14,
+    "pre_filter_relevant_count": 9,
+    "relevant_postings": 8,
     "posted_last_7d": 2,
-    "posted_last_30d": 8,
-    "freshness_7d_pct": 14.3,
-    "unique_employers": 12,
+    "posted_last_30d": 6,
+    "freshness_7d_pct": 25.0,
+    "unique_employers": 8,
     "top_employers": [
-      {
-        "name": "TE Connectivity",
-        "count": 3
-      },
-      {
-        "name": "Comviva",
-        "count": 1
-      },
-      {
-        "name": "Mahindra Aerospace",
-        "count": 1
-      },
-      {
-        "name": "LocoNav",
-        "count": 1
-      },
-      {
-        "name": "Infra.Market",
-        "count": 1
-      },
       {
         "name": "Capital One Financial",
         "count": 1
@@ -123,155 +91,152 @@
         "count": 1
       },
       {
+        "name": "Saaki Argus And Averil Consulting",
+        "count": 1
+      },
+      {
+        "name": "Stripe",
+        "count": 1
+      },
+      {
+        "name": "Bellandur Technologies",
+        "count": 1
+      },
+      {
+        "name": "Deloitte Digital India",
+        "count": 1
+      },
+      {
         "name": "CheQ (India)",
         "count": 1
       },
       {
-        "name": "Karnataka Bank",
-        "count": 1
-      },
-      {
-        "name": "Stanley Black & Decker",
+        "name": "TE Connectivity",
         "count": 1
       }
     ],
     "company_type_breakdown": [
       {
         "name": "enterprise",
-        "count": 7,
-        "pct": 50.0
-      },
-      {
-        "name": "service",
-        "count": 2,
-        "pct": 14.3
-      },
-      {
-        "name": "product",
-        "count": 2,
-        "pct": 14.3
+        "count": 3,
+        "pct": 37.5
       },
       {
         "name": "startup",
         "count": 2,
-        "pct": 14.3
+        "pct": 25.0
       },
       {
         "name": "staffing",
         "count": 1,
-        "pct": 7.1
+        "pct": 12.5
+      },
+      {
+        "name": "product",
+        "count": 1,
+        "pct": 12.5
+      },
+      {
+        "name": "service",
+        "count": 1,
+        "pct": 12.5
       }
     ],
     "compensation": {
       "currency": "INR",
       "period": "annual",
-      "disclosed_count": 6,
+      "disclosed_count": 2,
       "predicted_excluded_count": 0,
-      "disclosure_rate_pct": 42.9,
-      "median": 570000.0,
-      "p25": 426000.0,
-      "p75": 1578000.0,
-      "min_val": 372000.0,
-      "max_val": 2160000.0,
+      "disclosure_rate_pct": 25.0,
+      "median": 228000.0,
+      "p25": 228000.0,
+      "p75": 228000.0,
+      "min_val": 228000.0,
+      "max_val": 228000.0,
       "outliers_removed": 0,
-      "notes": [
-        "2 non-annual salary figure(s) annualized via heuristics."
-      ]
+      "notes": []
     },
     "top_skills": [
       {
-        "name": "SQL",
-        "count": 13,
-        "pct": 92.9
+        "name": "Python",
+        "count": 6,
+        "pct": 75.0
       },
       {
-        "name": "Python",
-        "count": 9,
-        "pct": 64.3
+        "name": "SQL",
+        "count": 6,
+        "pct": 75.0
       },
       {
         "name": "Microsoft Excel",
-        "count": 8,
-        "pct": 57.1
+        "count": 4,
+        "pct": 50.0
       },
       {
         "name": "Power BI",
-        "count": 8,
-        "pct": 57.1
+        "count": 3,
+        "pct": 37.5
+      },
+      {
+        "name": "Dashboards",
+        "count": 2,
+        "pct": 25.0
+      },
+      {
+        "name": "ETL",
+        "count": 2,
+        "pct": 25.0
       },
       {
         "name": "Tableau",
-        "count": 5,
-        "pct": 35.7
+        "count": 2,
+        "pct": 25.0
       },
       {
-        "name": "Data Cleaning",
-        "count": 4,
-        "pct": 28.6
+        "name": "R",
+        "count": 2,
+        "pct": 25.0
       },
       {
         "name": "Business Intelligence",
-        "count": 3,
-        "pct": 21.4
-      },
-      {
-        "name": "Data Modeling",
-        "count": 3,
-        "pct": 21.4
-      },
-      {
-        "name": "Dashboarding",
-        "count": 2,
-        "pct": 14.3
-      },
-      {
-        "name": "Data Management",
         "count": 1,
-        "pct": 7.1
+        "pct": 12.5
+      },
+      {
+        "name": "Data Visualization",
+        "count": 1,
+        "pct": 12.5
+      },
+      {
+        "name": "Metadata",
+        "count": 1,
+        "pct": 12.5
+      },
+      {
+        "name": "Data Quality",
+        "count": 1,
+        "pct": 12.5
+      },
+      {
+        "name": "Open Source",
+        "count": 1,
+        "pct": 12.5
       },
       {
         "name": "Apache Spark",
         "count": 1,
-        "pct": 7.1
+        "pct": 12.5
       },
       {
         "name": "AWS",
         "count": 1,
-        "pct": 7.1
-      },
-      {
-        "name": "Looker",
-        "count": 1,
-        "pct": 7.1
-      },
-      {
-        "name": "ETL",
-        "count": 1,
-        "pct": 7.1
-      },
-      {
-        "name": "Reporting",
-        "count": 1,
-        "pct": 7.1
+        "pct": 12.5
       }
     ],
     "active_filters": {},
-    "filter_relaxation": {
-      "strict_match_count": 4,
-      "expanded_match_count": 14,
-      "reason": "Strict filters matched only 4 postings out of 14 relevant postings in the market.",
-      "changes": [
-        "Posted Within: 30 days → 90 days",
-        "Location Scope: Bangalore → Metro / Remote"
-      ],
-      "relaxed_keys": {
-        "max_days_old": "30d → 90d",
-        "location": "Bangalore → Metro / Remote"
-      }
-    },
+    "filter_relaxation": null,
     "assumptions": [
-      "Narrow filter fallback: strict filters matched 4/14 relevant postings; expanded Posted Within: 30 days → 90 days, Location Scope: Bangalore → Metro / Remote to analyze 14 postings.",
-      "2 non-annual salary figure(s) annualized via heuristics."
+      "Filtered out 1 out-of-area/remote-bleed posting(s) outside Bangalore."
     ]
   }
 }

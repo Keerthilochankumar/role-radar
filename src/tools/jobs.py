@@ -20,6 +20,7 @@ async def search_jobs(
     work_mode: str = "any",
     experience_level: str = "any",
     max_days_old: int | None = None,
+    distance_km: int | None = None,
     results_per_page: int = 50,
 ) -> dict[str, Any]:
     """Search live Google Jobs postings via SerpApi.
@@ -41,6 +42,7 @@ async def search_jobs(
         employment_type=employment_type,
         work_mode=work_mode,
         experience_level=experience_level,
+        distance_km=distance_km,
     )
     return {
         "count": data["count"],

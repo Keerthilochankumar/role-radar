@@ -546,7 +546,21 @@ def test_role_echo_stripped_from_top_skills() -> None:
     batches = [
         BatchExtraction(
             batch_index=0,
-            extractions=[PostingExtraction(i=0, rel=True, relevance_score=3, skills=["RN", "BLS", "CPR"])],
+            extractions=[
+                PostingExtraction(
+                    i=0,
+                    rel=True,
+                    relevance_score=3,
+                    skills=[
+                        "RN",
+                        "Registered Nurse License",
+                        "Registered Nurse Certification",
+                        "Registered Nurse Degree",
+                        "BLS",
+                        "CPR",
+                    ],
+                )
+            ],
         )
     ]
     m = compute_market_metrics(
@@ -554,7 +568,30 @@ def test_role_echo_stripped_from_top_skills() -> None:
     )
     skill_names = {s.name for s in m.top_skills}
     assert "Registered Nurse" not in skill_names
+    assert "Registered Nurse License" not in skill_names
+    assert "Registered Nurse Certification" not in skill_names
+    assert "Registered Nurse Degree" not in skill_names
     assert {"Basic Life Support", "CPR"} == skill_names
+
+
+def test_metro_suburb_location_matching_and_scoring() -> None:
+    from src.agent.metrics import compute_match_score, location_match_tier, location_matches
+
+    assert location_match_tier("Chicago, IL", "Chicago") == "exact"
+    assert location_match_tier("Evanston, IL", "Chicago") == "metro"
+    assert location_match_tier("Naperville, IL", "Chicago") == "metro"
+    assert location_match_tier("Round Rock, TX", "Austin, TX") == "metro"
+    assert location_match_tier("Cedar Park, Texas", "Austin, TX") == "metro"
+    assert location_match_tier("Secunderabad, Telangana", "Bangalore") == "mismatch"
+    assert location_match_tier("Dallas, TX", "Chicago, IL") == "mismatch"
+
+    assert location_matches("Evanston, IL", "Chicago") is True
+    assert location_matches("Round Rock, TX", "Austin, TX") is True
+    assert location_matches("Dallas, TX", "Chicago, IL") is False
+
+    exact = JobPosting(id="p1", title="RN", company="Hospital A", location="Chicago, IL")
+    suburb = JobPosting(id="p2", title="RN", company="Hospital B", location="Evanston, IL")
+    assert compute_match_score(exact, 3, "Chicago") > compute_match_score(suburb, 3, "Chicago")
 
 
 def test_employer_name_suffix_and_case_dedupe() -> None:

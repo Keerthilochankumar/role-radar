@@ -322,6 +322,7 @@ def make_nodes(
                     "work_mode": filters.work_mode,
                     "experience_level": filters.experience_level,
                     "max_days_old": plan.max_days_old,
+                    "distance_km": plan.distance_km,
                     "results_per_page": min(50, max(20, cap - len(existing))),
                 }
             ]
@@ -346,6 +347,9 @@ def make_nodes(
                     call_args.setdefault("work_mode", filters.work_mode)
                 if filters.experience_level != "any":
                     call_args.setdefault("experience_level", filters.experience_level)
+
+            if plan.distance_km is not None:
+                call_args.setdefault("distance_km", plan.distance_km)
 
             cache_key = serpapi_cache_key(call_args)
             if not is_retry:
@@ -420,14 +424,24 @@ def make_nodes(
         else:
             new_dist = max(int(plan.distance_km or 0), 100)
             new_days = max(int(plan.max_days_old or 0), 90)
+            new_location = plan.location
+            loc_note = ""
+            if "," in plan.location:
+                region = plan.location.split(",", 1)[1].strip()
+                if region and region.lower() != plan.location.strip().lower():
+                    new_location = region
+                    loc_note = f", widened location to '{region}'"
             updated_plan = plan.model_copy(
                 update={
+                    "location": new_location,
                     "distance_km": new_dist,
                     "max_days_old": new_days,
-                    "rationale": "Retry 2: widened geographic radius and recency window.",
+                    "rationale": "Retry 2: widened geographic radius, recency window, and state/region scope.",
                 }
             )
-            notes.append(f"Broaden retry {next_retry}: widened distance_km={new_dist}, max_days_old={new_days}.")
+            notes.append(
+                f"Broaden retry {next_retry}: sent lrad={new_dist} km, max_days_old={new_days}{loc_note}."
+            )
 
         return {
             "retry_count": next_retry,

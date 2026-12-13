@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
+from typing import Literal
 
 from src.schemas import FilterRelaxation, JobPosting, SearchFilters
 
@@ -52,6 +54,86 @@ _CITY_ALIASES: dict[str, tuple[str, ...]] = {
     "washington": ("washington", "dc"),
 }
 
+_US_STATE_NAMES: dict[str, str] = {
+    "al": "alabama",
+    "ak": "alaska",
+    "az": "arizona",
+    "ar": "arkansas",
+    "ca": "california",
+    "co": "colorado",
+    "ct": "connecticut",
+    "de": "delaware",
+    "fl": "florida",
+    "ga": "georgia",
+    "hi": "hawaii",
+    "id": "idaho",
+    "il": "illinois",
+    "in": "indiana",
+    "ia": "iowa",
+    "ks": "kansas",
+    "ky": "kentucky",
+    "la": "louisiana",
+    "me": "maine",
+    "md": "maryland",
+    "ma": "massachusetts",
+    "mi": "michigan",
+    "mn": "minnesota",
+    "ms": "mississippi",
+    "mo": "missouri",
+    "mt": "montana",
+    "ne": "nebraska",
+    "nv": "nevada",
+    "nh": "new hampshire",
+    "nj": "new jersey",
+    "nm": "new mexico",
+    "ny": "new york",
+    "nc": "north carolina",
+    "nd": "north dakota",
+    "oh": "ohio",
+    "ok": "oklahoma",
+    "or": "oregon",
+    "pa": "pennsylvania",
+    "ri": "rhode island",
+    "sc": "south carolina",
+    "sd": "south dakota",
+    "tn": "tennessee",
+    "tx": "texas",
+    "ut": "utah",
+    "vt": "vermont",
+    "va": "virginia",
+    "wa": "washington",
+    "wv": "west virginia",
+    "wi": "wisconsin",
+    "wy": "wyoming",
+}
+
+_US_STATE_CODES: dict[str, str] = {name: code for code, name in _US_STATE_NAMES.items()}
+
+_CITY_TO_REGIONS: dict[str, tuple[str, ...]] = {
+    "chicago": ("il", "illinois"),
+    "austin": ("tx", "texas"),
+    "dallas": ("tx", "texas"),
+    "houston": ("tx", "texas"),
+    "bangalore": ("karnataka",),
+    "bengaluru": ("karnataka",),
+    "hyderabad": ("telangana",),
+    "mumbai": ("maharashtra",),
+    "pune": ("maharashtra",),
+    "gurgaon": ("haryana", "delhi", "ncr"),
+    "gurugram": ("haryana", "delhi", "ncr"),
+    "chennai": ("tamil nadu",),
+    "boise": ("id", "idaho"),
+    "seattle": ("wa", "washington"),
+    "new york": ("ny", "new york"),
+    "san francisco": ("ca", "california"),
+    "los angeles": ("ca", "california"),
+    "boston": ("ma", "massachusetts"),
+    "phoenix": ("az", "arizona"),
+    "denver": ("co", "colorado"),
+    "atlanta": ("ga", "georgia"),
+    "des moines": ("ia", "iowa"),
+}
+
 _REMOTE_LOCATION_TOKENS: tuple[str, ...] = ("anywhere", "work from home", "remote")
 
 
@@ -88,18 +170,48 @@ def _target_city(target_location: str) -> str:
     return city
 
 
-def location_matches(posting_location: str, target_location: str) -> bool | None:
-    """Return True if posting_location matches target city/metro, False on bleed, None to skip."""
+def _target_regions(target_location: str, city: str) -> set[str]:
+    regions: set[str] = set(_CITY_TO_REGIONS.get(city, ()))
+    if "," in target_location:
+        tail = target_location.split(",", 1)[1].strip().lower()
+        for part in (p.strip() for p in tail.split(",") if p.strip()):
+            if part in _COUNTRY_LEVEL_LOCATIONS:
+                continue
+            regions.add(part)
+            if part in _US_STATE_NAMES:
+                regions.add(_US_STATE_NAMES[part])
+            elif part in _US_STATE_CODES:
+                regions.add(_US_STATE_CODES[part])
+    return regions
+
+
+def location_match_tier(
+    posting_location: str, target_location: str
+) -> Literal["exact", "metro", "none", "mismatch"]:
+    """Classify posting_location vs target_location as exact, metro, none, or mismatch."""
     city = _target_city(target_location)
     if not city:
-        return None
+        return "none"
     p_loc = posting_location.strip().lower()
     if not p_loc:
-        return None
+        return "none"
     if _is_remote_location(p_loc):
-        return False
+        return "mismatch"
     aliases = _CITY_ALIASES.get(city, (city,))
-    return any(alias in p_loc for alias in aliases)
+    if any(alias in p_loc for alias in aliases):
+        return "exact"
+    for region in _target_regions(target_location, city):
+        if re.search(rf"\b{re.escape(region)}\b", p_loc):
+            return "metro"
+    return "mismatch"
+
+
+def location_matches(posting_location: str, target_location: str) -> bool | None:
+    """Return True if posting_location matches target city/metro, False on bleed, None to skip."""
+    tier = location_match_tier(posting_location, target_location)
+    if tier == "none":
+        return None
+    return tier in {"exact", "metro"}
 
 
 def experience_matches(
@@ -145,10 +257,12 @@ def compute_match_score(
     ref_now = now or datetime.now(UTC)
     score = round((max(0, min(3, relevance_score)) / 3.0) * 50.0)
 
-    loc_ok = location_matches(posting.location, target_location)
-    if loc_ok is True:
+    loc_tier = location_match_tier(posting.location, target_location)
+    if loc_tier == "exact":
         score += 20
-    elif loc_ok is None:
+    elif loc_tier == "metro":
+        score += 14
+    elif loc_tier == "none":
         score += 12
 
     if filters is not None:

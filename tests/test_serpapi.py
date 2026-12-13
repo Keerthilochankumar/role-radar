@@ -246,3 +246,18 @@ class TestFetchSerpapiJobs:
         assert data["count"] == 0
         assert data["results"] == []
         assert "SERPAPI_API_KEY" in (data["warning"] or "")
+
+    async def test_distance_km_sends_lrad_param(self) -> None:
+        with respx.mock(assert_all_called=True) as mock:
+            mock.get(SERPAPI_URL).mock(return_value=httpx.Response(200, json={"jobs_results": []}))
+            data = await fetch_serpapi_jobs(
+                "Kubernetes Engineer",
+                location="Boise, Idaho",
+                country="us",
+                distance_km=100,
+                max_pages=1,
+                api_key="test-key",
+            )
+            req_url = str(mock.calls[0].request.url)
+        assert data["warning"] is None
+        assert "lrad=100" in req_url
