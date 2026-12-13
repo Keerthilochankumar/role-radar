@@ -1,13 +1,12 @@
 .env
-.venv/
+*.sqlite*
+user_prefs.json
 __pycache__/
-*.pyc
+.venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-*.sqlite
-*.sqlite-*
-*.db
-# never commit the assessment document
 *.pdf
-.streamlit/secrets.toml
+dist/
+*.egg-info/
+.env.local
