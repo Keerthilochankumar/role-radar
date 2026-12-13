@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Talent Market Scout — Hiring Intelligence</title>
+  <style>
+    /* Enterprise CRM Design System: Crisp Slate + Cobalt + Emerald */
+    :root {
+      color-scheme: light dark;
+
+      --bg-l: #f6f8fb;          --bg-d: #0b0d12;
+      --surface-l: #ffffff;     --surface-d: #12151e;
+      --surface2-l: #f1f4f9;    --surface2-d: #191d29;
+      --ink-l: #0f172a;         --ink-d: #f1f5f9;
+      --muted-l: #526074;       --muted-d: #94a3b8;
+      --line-l: #e2e8f0;        --line-d: #252b3b;
+
+      --indigo-l: #2563eb;      --indigo-d: #60a5fa;
+      --indigo-h-l: #1d4ed8;    --indigo-h-d: #93c5fd;
+      --indigo-bg-l: #eff6ff;   --indigo-bg-d: rgba(37, 99, 235, 0.18);
+      --teal-l: #059669;        --teal-d: #34d399;
+      --teal-bg-l: #ecfdf5;     --teal-bg-d: rgba(52, 211, 153, 0.14);
+
+      --ok-l: #047857;          --ok-d: #34d399;
+      --ok-bg-l: #ecfdf5;       --ok-bg-d: rgba(16, 185, 129, 0.15);
+      --warn-l: #b45309;        --warn-d: #fbbf24;
+      --warn-bg-l: #fffbeb;     --warn-bg-d: rgba(245, 158, 11, 0.14);
+      --bad-l: #b91c1c;         --bad-d: #f87171;
+      --bad-bg-l: #fef2f2;      --bad-bg-d: rgba(239, 68, 68, 0.15);
+
+      --bg: var(--bg-l);
+      --surface: var(--surface-l);
+      --surface2: var(--surface2-l);
+      --ink: var(--ink-l);
+      --muted: var(--muted-l);
+      --line: var(--line-l);
+      --indigo: var(--indigo-l);
+      --indigo-h: var(--indigo-h-l);
+      --indigo-bg: var(--indigo-bg-l);
+      --teal: var(--teal-l);
+      --teal-bg: var(--teal-bg-l);
+      --ok: var(--ok-l);        --ok-bg: var(--ok-bg-l);
+      --warn: var(--warn-l);    --warn-bg: var(--warn-bg-l);
+      --bad: var(--bad-l);      --bad-bg: var(--bad-bg-l);
+
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --r: 12px;
+      --r-sm: 9px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -10px rgba(15, 23, 42, 0.08);
+
+      accent-color: var(--indigo);
+    }
+
+    /* Smooth CRM Motion System (reduced-motion safe) */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes barGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes edgeFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .anim-in { animation: fadeSlideUp 0.32s var(--ease) both; }
+    .kpi:nth-child(1) { animation: fadeSlideUp 0.32s var(--ease) 0ms both; }
+    .kpi:nth-child(2) { animation: fadeSlideUp 0.32s var(--ease) 55ms both; }
+    .kpi:nth-child(3) { animation: fadeSlideUp 0.32s var(--ease) 110ms both; }
+    .kpi:nth-child(4) { animation: fadeSlideUp 0.32s var(--ease) 165ms both; }
+    .kpi { transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s var(--ease); }
+    .kpi:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgba(37, 99, 235, 0.28); }
+    .bar-fill { transform-origin: left; animation: barGrow 0.52s var(--ease) both; }
+    .flow-edge.active { stroke-dasharray: 7 5; animation: edgeFlow 0.9s linear infinite; }
+    .status-dot { animation: statusPulse 2.4s ease-in-out infinite; }
+    table.tbl tbody tr { transition: background-color 0.12s var(--ease); }
+    table.tbl tbody tr:hover { background: var(--surface2); }
+
+    .btn-spinner {
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: -2px; margin-right: 7px;
+    }
+
+    /* CRM Breadcrumb, Recent Briefs, Employer Avatars & Toast */
+    .crumb {
+      font-size: 0.74rem; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-left: 6px; padding-left: 12px;
+      border-left: 1px solid var(--line);
+    }
+    @media (max-width: 720px) { .crumb { display: none; } }
+    .recent-list { display: grid; gap: 6px; }
+    .recent-item {
+      width: 100%; text-align: left;
+      border: 1px solid var(--line); background: var(--surface2);
+      border-radius: var(--r-sm); padding: 8px 10px;
+      cursor: pointer; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease), transform 0.12s var(--ease);
+    }
+    .recent-item:hover { border-color: var(--indigo); background: var(--indigo-bg); transform: translateX(2px); }
+    .recent-item-title { font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-item-meta { font-size: 0.7rem; color: var(--muted); font-family: var(--mono); }
+    .emp-strip { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; }
+    .emp-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      font-size: 0.76rem; font-weight: 600;
+    }
+    .avatar-dot {
+      width: 22px; height: 22px; border-radius: 6px;
+      display: inline-grid; place-items: center;
+      font-size: 0.66rem; font-weight: 800; color: #fff;
+      flex-shrink: 0; letter-spacing: 0.02em;
+    }
+    .co-cell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      padding: 9px 14px; border-radius: var(--r-sm);
+      background: var(--ink); color: var(--surface);
+      font-size: 0.82rem; font-weight: 600;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.4);
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-d); --surface: var(--surface-d); --surface2: var(--surface2-d);
+        --ink: var(--ink-d); --muted: var(--muted-d); --line: var(--line-d);
+        --indigo: var(--indigo-d); --indigo-h: var(--indigo-h-d); --indigo-bg: var(--indigo-bg-d);
+        --teal: var(--teal-d); --teal-bg: var(--teal-bg-d);
+        --ok: var(--ok-d); --ok-bg: var(--ok-bg-d);
+        --warn: var(--warn-d); --warn-bg: var(--warn-bg-d);
+        --bad: var(--bad-d); --bad-bg: var(--bad-bg-d);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-l), var(--bg-d));
+        --surface: light-dark(var(--surface-l), var(--surface-d));
+        --surface2: light-dark(var(--surface2-l), var(--surface2-d));
+        --ink: light-dark(var(--ink-l), var(--ink-d));
+        --muted: light-dark(var(--muted-l), var(--muted-d));
+        --line: light-dark(var(--line-l), var(--line-d));
+        --indigo: light-dark(var(--indigo-l), var(--indigo-d));
+        --indigo-h: light-dark(var(--indigo-h-l), var(--indigo-h-d));
+        --indigo-bg: light-dark(var(--indigo-bg-l), var(--indigo-bg-d));
+        --teal: light-dark(var(--teal-l), var(--teal-d));
+        --teal-bg: light-dark(var(--teal-bg-l), var(--teal-bg-d));
+        --ok: light-dark(var(--ok-l), var(--ok-d)); --ok-bg: light-dark(var(--ok-bg-l), var(--ok-bg-d));
+        --warn: light-dark(var(--warn-l), var(--warn-d)); --warn-bg: light-dark(var(--warn-bg-l), var(--warn-bg-d));
+        --bad: light-dark(var(--bad-l), var(--bad-d)); --bad-bg: light-dark(var(--bad-bg-l), var(--bad-bg-d));
+      }
+    }
+
+    html[data-theme="light"] { color-scheme: light; }
+    html[data-theme="dark"] { color-scheme: dark; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #059669);
+      display: grid; place-items: center;
+      color: #fff; flex-shrink: 0;
+      box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.55);
+    }
+    .brand-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.73rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--ok-bg); color: var(--ok);
+      border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+
+    .theme-seg {
+      display: inline-flex; padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+    }
+    .theme-seg button {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 0.74rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .theme-seg button[aria-pressed="true"] {
+      background: var(--surface); color: var(--indigo);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 2-Column Executive Workspace */
+    .workspace {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+      display: grid;
+      grid-template-columns: 368px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .rail { position: static !important; }
+    }
+    .rail {
+      position: sticky;
+      top: 76px;
+      display: grid;
+      gap: 16px;
+    }
+    .stage { display: grid; gap: 16px; min-width: 0; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Forms */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 5px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.89rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus-visible, select:focus-visible, textarea:focus-visible,
+    button:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--indigo);
+      outline-offset: 2px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--ink);
+      font-size: 0.73rem; font-weight: 600;
+      padding: 4px 9px; border-radius: 999px; cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .chip:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-bg); }
+
+    /* Filters Drawer */
+    details.drawer {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      background: var(--surface2);
+      margin-bottom: 12px;
+    }
+    details.drawer > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      font-size: 0.84rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    details.drawer > summary::-webkit-details-marker { display: none; }
+    .drawer-body {
+      border-top: 1px solid var(--line);
+      padding: 12px;
+      display: grid; gap: 10px;
+    }
+    .count-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px;
+      border-radius: 999px;
+      background: var(--indigo); color: #fff;
+      font-size: 0.71rem; font-weight: 700;
+    }
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.83rem; color: var(--muted);
+      cursor: pointer; margin-bottom: 12px;
+    }
+    .check-row input { width: 15px; height: 15px; margin: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid transparent; border-radius: var(--r-sm);
+      padding: 9px 14px; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #6e56cf, #5b45b8);
+      color: #fff;
+      padding: 11px 16px;
+      box-shadow: 0 6px 18px -6px rgba(110, 86, 207, 0.6);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #7c66dc, #6e56cf); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+    .btn-ghost {
+      background: var(--surface); border-color: var(--line); color: var(--ink);
+      padding: 6px 11px; font-size: 0.78rem;
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface2); border-color: var(--indigo); }
+    .btn-warn { background: #d97706; color: #fff; padding: 9px 16px; }
+    .btn-warn:hover:not(:disabled) { background: #b45309; }
+    .btn-link {
+      background: transparent; border: 0; padding: 0;
+      color: var(--muted); font-size: 0.75rem; font-weight: 600;
+      text-decoration: underline; cursor: pointer;
+    }
+    .btn-link:hover { color: var(--indigo); }
+
+    .err-inline { font-size: 0.76rem; font-weight: 600; color: var(--bad); margin: 0; }
+    .banner {
+      padding: 12px 15px; border-radius: var(--r-sm);
+      font-size: 0.88rem; border: 1px solid var(--bad);
+      background: var(--bad-bg); color: var(--bad);
+    }
+    .thread-chip {
+      margin-top: 10px;
+      font-family: var(--mono); font-size: 0.72rem;
+      color: var(--muted); word-break: break-all;
+    }
+
+    /* Visual Node-Graph Pipeline Canvas (matches workflow screenshot) */
+    .flow-panel { padding: 14px 16px; overflow: hidden; }
+    .flow-canvas-wrap {
+      overflow-x: auto;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background-color: var(--bg);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 26%, transparent) 1px, transparent 1px);
+      background-size: 18px 18px;
+      padding: 8px 6px;
+    }
+    .flow-svg { display: block; width: 100%; min-width: 780px; height: 196px; }
+    .flow-edge {
+      fill: none;
+      stroke: color-mix(in srgb, var(--muted) 36%, transparent);
+      stroke-width: 2;
+      stroke-linecap: round;
+      transition: stroke 0.25s ease, filter 0.25s ease;
+    }
+    .flow-edge.active {
+      stroke: url(#flowGrad);
+      stroke-width: 2.4;
+      filter: drop-shadow(0 0 4px rgba(110, 86, 207, 0.45));
+    }
+    .flow-guide {
+      fill: none;
+      stroke: color-mix(in srgb, var(--indigo) 22%, transparent);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+    }
+    .fn-box {
+      fill: var(--surface);
+      stroke: var(--line);
+      stroke-width: 1.5;
+      transition: stroke 0.2s, filter 0.2s, fill 0.2s;
+    }
+    .fn-inner { fill: var(--surface2); }
+    .fn-port { fill: var(--surface); stroke: var(--muted); stroke-width: 1.4; }
+    .fn-label {
+      font-family: var(--sans); font-size: 10.5px; font-weight: 600;
+      fill: var(--muted); text-anchor: middle;
+    }
+    .fn-time {
+      font-family: var(--mono); font-size: 9px; font-weight: 600;
+      fill: var(--muted); text-anchor: middle;
+    }
+    .fn-icon { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .flow-node.done .fn-box {
+      stroke: var(--indigo);
+      filter: drop-shadow(0 0 7px rgba(110, 86, 207, 0.28));
+    }
+    .flow-node.done .fn-icon { stroke: var(--indigo); }
+    .flow-node.done .fn-label { fill: var(--ink); }
+    .flow-node.done .fn-port { stroke: var(--indigo); fill: var(--indigo-bg); }
+    .flow-node.terminal.done .fn-box { stroke: var(--ok); filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.35)); }
+    .flow-node.terminal.done .fn-inner { fill: #10b981; }
+    .flow-node.terminal.done .fn-icon { stroke: #ffffff; }
+    .flow-node.paused .fn-box {
+      stroke: var(--warn);
+      stroke-width: 2;
+      filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.48));
+    }
+    .flow-node.paused .fn-icon { stroke: var(--warn); }
+    .flow-node.paused .fn-label { fill: var(--warn); }
+    .flow-status {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+      margin-top: 10px; font-size: 0.8rem; color: var(--muted);
+    }
+    .flow-status strong { color: var(--ink); font-family: var(--mono); font-size: 0.76rem; }
+    details.flow-log { margin-top: 8px; font-size: 0.78rem; }
+    details.flow-log > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+    details.flow-log > summary:hover { color: var(--indigo); }
+
+    /* Vertical Connected Timeline (used inside collapsible log) */
+    .timeline { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0; }
+    .tl-item {
+      position: relative;
+      display: grid; grid-template-columns: 24px minmax(0, 1fr) auto;
+      gap: 10px; align-items: start;
+      padding: 0 0 13px;
+    }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 10px; top: 22px; bottom: 0;
+      width: 2px; background: var(--line);
+    }
+    .tl-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 0.7rem; font-weight: 700;
+      background: var(--ok-bg); color: var(--ok);
+      border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+      position: relative; z-index: 1;
+    }
+    .tl-item.paused .tl-dot { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .tl-body { min-width: 0; }
+    .tl-node { font-family: var(--mono); font-size: 0.76rem; font-weight: 700; }
+    .tl-msg { font-size: 0.79rem; color: var(--muted); line-height: 1.35; }
+    .tl-ms {
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+      color: var(--muted); background: var(--surface2);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 1px 7px; white-space: nowrap;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 40px 24px;
+      text-align: center;
+    }
+    .empty-icon {
+      width: 52px; height: 52px; margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--indigo-bg); color: var(--indigo);
+      display: grid; place-items: center;
+    }
+    .empty-state h2 { margin: 0 0 6px; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .empty-state p { margin: 0 auto 24px; max-width: 480px; color: var(--muted); font-size: 0.92rem; }
+    .empty-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      max-width: 680px; margin: 0 auto; text-align: left;
+    }
+    @media (max-width: 640px) { .empty-steps { grid-template-columns: 1fr; } }
+    .empty-step {
+      background: var(--surface2); border: 1px solid var(--line);
+      border-radius: var(--r-sm); padding: 13px;
+    }
+    .empty-step strong { display: block; font-size: 0.82rem; margin-bottom: 3px; }
+    .empty-step span { font-size: 0.78rem; color: var(--muted); }
+
+    /* HITL Card */
+    .hitl-panel {
+      border: 2px solid var(--warn);
+      background: var(--warn-bg);
+    }
+    .hitl-panel h2 { margin: 0 0 4px; font-size: 1.08rem; color: var(--warn); }
+    .hitl-panel p { margin: 0 0 14px; font-size: 0.88rem; }
+
+    /* Accessible Tabs */
+    .tabs-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .tablist { display: flex; overflow-x: auto; gap: 2px; }
+    .tablist [role="tab"] {
+      position: relative; flex: none;
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 0.88rem; font-weight: 600;
+      padding: 10px 14px; cursor: pointer; white-space: nowrap;
+    }
+    .tablist [role="tab"][aria-selected="true"] { color: var(--indigo); }
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: ""; position: absolute; inset: auto 0 0;
+      border-block-end: 3px solid var(--indigo);
+    }
+    .tab-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 6px; }
+
+    /* Brief Visuals */
+    .brief-hero {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
+    }
+    .brief-hero h2 { margin: 0 0 4px; font-size: 1.4rem; letter-spacing: -0.025em; }
+    .brief-meta { font-size: 0.8rem; color: var(--muted); }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+    .b-indigo { background: var(--indigo-bg); color: var(--indigo); }
+    .b-teal { background: var(--teal-bg); color: var(--teal); }
+    .b-muted { background: var(--surface2); color: var(--muted); }
+
+    .telemetry {
+      display: flex; flex-wrap: wrap; gap: 8px 18px;
+      font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+      background: var(--surface2); border: 1px solid var(--line);
+      border-radius: var(--r-sm); padding: 8px 12px; margin-bottom: 16px;
+    }
+    .telemetry strong { color: var(--ink); }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center; }
+    .b-relaxed {
+      background: var(--warn-bg); color: var(--warn);
+      border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+    }
+    .relax-banner {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+      border-inline-start: 4px solid var(--warn);
+      background: var(--warn-bg);
+      display: grid; gap: 6px;
+      font-size: 0.84rem;
+    }
+    .relax-banner-title {
+      font-weight: 700; color: var(--warn);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .relax-banner-changes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+    /* Accent-topped KPI Grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px; margin: 16px 0;
+    }
+    @media (max-width: 740px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--indigo);
+      border-radius: var(--r-sm);
+      padding: 13px;
+    }
+    .kpi.teal { border-top-color: var(--teal); }
+    .kpi-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-val { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .kpi-note { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    /* Salary Range Whisker */
+    .range-card {
+      background: var(--surface2); border: 1px solid var(--line);
+      border-radius: var(--r-sm); padding: 14px; margin-bottom: 16px;
+    }
+    .range-head {
+      display: flex; justify-content: space-between; flex-wrap: wrap;
+      gap: 6px; font-size: 0.82rem; font-weight: 600;
+    }
+    .range-track {
+      position: relative; height: 10px; border-radius: 999px;
+      background: var(--line); margin: 16px 4px 10px;
+    }
+    .range-iqr {
+      position: absolute; inset-block: 0; border-radius: 999px;
+      background: linear-gradient(90deg, var(--indigo), var(--teal));
+    }
+    .range-med {
+      position: absolute; top: -6px; width: 4px; height: 22px;
+      border-radius: 2px; background: var(--ink); transform: translateX(-50%);
+    }
+    .range-ends {
+      display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: 0.73rem; color: var(--muted);
+    }
+
+    /* Charts Row */
+    .charts-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;
+    }
+    @media (max-width: 760px) { .charts-row { grid-template-columns: 1fr; } }
+    .subcard {
+      background: var(--surface2); border: 1px solid var(--line);
+      border-radius: var(--r-sm); padding: 14px;
+    }
+    .subcard h4 { margin: 0 0 11px; font-size: 0.88rem; }
+    .bar-row {
+      display: grid; grid-template-columns: minmax(84px, 130px) 1fr 64px;
+      align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.8rem;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .bar-bg { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--indigo); }
+    .bar-fill.teal { background: var(--teal); }
+    .bar-stat { text-align: right; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+
+    /* Stacked segment bar */
+    .seg-bar {
+      display: flex; height: 12px; border-radius: 999px;
+      overflow: hidden; background: var(--line); margin-bottom: 12px;
+    }
+    .rec-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.86rem;
+    }
+    @media (max-width: 640px) { .rec-grid { grid-template-columns: 1fr; } }
+    .rec-full { grid-column: 1 / -1; }
+    .rec-k { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 2px; }
+
+    /* Responsive @container Table */
+    .table-wrapper {
+      container-type: inline-size;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+    }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    table.tbl thead th {
+      position: sticky; top: 0;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--line);
+      padding: 9px 11px; text-align: left;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted);
+    }
+    table.tbl td, table.tbl tbody th {
+      padding: 9px 11px; border-bottom: 1px solid var(--line);
+      text-align: left; vertical-align: top;
+    }
+    table.tbl tbody tr:last-child td, table.tbl tbody tr:last-child th { border-bottom: 0; }
+    table.tbl a { color: var(--indigo); font-weight: 600; text-decoration: none; }
+    table.tbl a:hover { text-decoration: underline; }
+
+    @container (width < 600px) {
+      table.tbl, table.tbl thead, table.tbl tbody, table.tbl tr, table.tbl th, table.tbl td { display: block; }
+      table.tbl thead { display: none; }
+      table.tbl tr { padding: 9px 11px; border-bottom: 2px solid var(--line); }
+      table.tbl td, table.tbl tbody th { border: 0; padding: 2px 0; }
+      table.tbl td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
+    }
+
+    details.audit {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      background: var(--surface2);
+      padding: 10px 14px;
+      font-size: 0.8rem;
+    }
+    details.audit summary { cursor: pointer; font-weight: 700; font-size: 0.84rem; }
+    .code-panel {
+      margin: 0; padding: 15px; border-radius: var(--r-sm);
+      background: #0d1117; color: #e6edf3;
+      font-family: var(--mono); font-size: 0.78rem;
+      overflow-x: auto; line-height: 1.5;
+    }
+    .filter-row {
+      display: grid; grid-template-columns: 1fr 180px; gap: 10px; margin-bottom: 12px;
+    }
+    @media (max-width: 560px) { .filter-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+            <path d="M8 12l2-2 2 2 3-3"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Talent Market Scout</div>
+          <div class="brand-sub">LangGraph HITL &middot; SerpApi Google Jobs &middot; Gemini</div>
+        </div>
+        <span class="crumb"><span>Workspace</span><span>/</span><strong style="color:var(--ink);">Talent Intelligence</strong></span>
+      </div>
+      <div class="topbar-right">
+        <span id="db-pill" class="status-pill hidden"><span class="status-dot"></span><span id="db-pill-text">ready</span></span>
+        <div class="theme-seg" role="group" aria-label="Color theme">
+          <button type="button" data-theme-btn="system" aria-pressed="true">System</button>
+          <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sticky Control Rail -->
+    <aside class="rail">
+      <section class="panel" aria-label="Hiring request and filters">
+        <h2 class="panel-title">New Market Brief</h2>
+        <form id="run-form">
+          <div class="field">
+            <label for="query-input">Hiring Request</label>
+            <input id="query-input" type="text" required minlength="2" maxlength="500"
+              placeholder="e.g. Data Analyst, Bangalore">
+          </div>
+
+          <div class="chips" aria-label="Quick examples">
+            <button type="button" class="chip" data-example="Data Analyst, Bangalore">Data Analyst, Bangalore</button>
+            <button type="button" class="chip" data-example="Engineer, Texas">Engineer, Texas (HITL)</button>
+            <button type="button" class="chip" data-example="Senior Python Backend Engineer, Austin, TX">Senior Python, Austin</button>
+            <button type="button" class="chip" data-example="COBOL Mainframe Architect, Boise, Idaho">Niche (Boise)</button>
+          </div>
+
+          <div class="field">
+            <label for="user-id-input">User ID (remembers currency preference)</label>
+            <input id="user-id-input" type="text" value="default" maxlength="64">
+          </div>
+
+          <details id="filters-drawer" class="drawer">
+            <summary>
+              <span style="display:flex;align-items:center;gap:8px;">
+                <span>Targeting Filters</span>
+                <span id="filter-count-badge" class="count-badge hidden">0</span>
+              </span>
+              <span style="font-size:0.74rem;color:var(--muted);">Refine &#9662;</span>
+            </summary>
+            <div class="drawer-body">
+              <div class="grid-2">
+                <div>
+                  <label for="f-exp-level" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Experience</label>
+                  <select id="f-exp-level">
+                    <option value="any">Any level</option>
+                    <option value="entry">Entry (0–2y)</option>
+                    <option value="mid">Mid (2–5y)</option>
+                    <option value="senior">Senior (5–8y)</option>
+                    <option value="lead_staff">Lead / Staff (8+y)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="f-emp-type" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Role Type</label>
+                  <select id="f-emp-type">
+                    <option value="any">Any type</option>
+                    <option value="full_time">Full-time</option>
+                    <option value="contract">Contract</option>
+                    <option value="part_time">Part-time</option>
+                    <option value="internship">Internship</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="f-min-exp" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Min Years (0–30)</label>
+                  <input id="f-min-exp" type="number" min="0" max="30" step="1" placeholder="e.g. 1">
+                </div>
+                <div>
+                  <label for="f-max-exp" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Max Years (blank=+)</label>
+                  <input id="f-max-exp" type="number" min="0" max="30" step="1" placeholder="e.g. 4">
+                </div>
+              </div>
+
+              <div class="chips" style="margin-bottom:2px;">
+                <button type="button" class="chip" data-exp-range="1,4">1–4y</button>
+                <button type="button" class="chip" data-exp-range="5,">5+y</button>
+                <button type="button" class="chip" data-exp-range="5,5">Exact 5y</button>
+                <button type="button" class="chip" data-exp-range="1,10">1–10y</button>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="f-work-mode" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Work Mode</label>
+                  <select id="f-work-mode">
+                    <option value="any">Any mode</option>
+                    <option value="remote">Remote</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="onsite">On-site</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="f-company-type" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Company Type</label>
+                  <select id="f-company-type">
+                    <option value="any">Any company</option>
+                    <option value="product">Product</option>
+                    <option value="service">Service / IT</option>
+                    <option value="startup">Startup</option>
+                    <option value="enterprise">Enterprise</option>
+                    <option value="staffing">Staffing</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="f-days" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Posted Within</label>
+                  <select id="f-days">
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30" selected>30 days</option>
+                    <option value="60">60 days</option>
+                    <option value="90">90 days</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="f-currency" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Currency</label>
+                  <select id="f-currency">
+                    <option value="">Auto</option>
+                    <option value="USD">USD</option>
+                    <option value="INR">INR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CAD">CAD</option>
+                    <option value="AUD">AUD</option>
+                    <option value="SGD">SGD</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="f-sal-min" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Min Salary / yr</label>
+                  <input id="f-sal-min" type="number" min="0" step="1000" placeholder="Optional">
+                </div>
+                <div>
+                  <label for="f-sal-max" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Max Salary / yr</label>
+                  <input id="f-sal-max" type="number" min="0" step="1000" placeholder="Optional">
+                </div>
+              </div>
+
+              <p id="filter-error" class="err-inline hidden" role="alert"></p>
+              <div style="display:flex;justify-content:flex-end;">
+                <button id="reset-filters-btn" type="button" class="btn-link">Reset all filters</button>
+              </div>
+            </div>
+          </details>
+
+          <label class="check-row" for="approve-plan-checkbox">
+            <input id="approve-plan-checkbox" type="checkbox">
+            <span>Review search plan before fetching</span>
+          </label>
+
+          <button id="run-btn" type="submit" class="btn btn-primary">Generate Market Brief</button>
+          <div id="thread-meta" class="thread-chip hidden"></div>
+        </form>
+      </section>
+
+      <section id="recent-runs-panel" class="panel hidden" aria-label="Recent market briefs">
+        <h2 class="panel-title">
+          <span>Recent Briefs</span>
+          <span id="recent-count" class="badge b-indigo">0</span>
+        </h2>
+        <div id="recent-list" class="recent-list"></div>
+      </section>
+    </aside>
+
+    <!-- Right Main Stage -->
+    <section class="stage">
+      <!-- Horizontal Visual Node-Graph Live Pipeline -->
+      <section id="progress-card" class="panel flow-panel hidden" aria-label="Live pipeline graph">
+        <h2 class="panel-title" style="margin-bottom:8px;">
+          <span>Live Pipeline Graph</span>
+          <span id="flow-badge" class="badge b-indigo" style="font-size:0.68rem;">Running</span>
+        </h2>
+        <div class="flow-canvas-wrap">
+          <svg id="flow-svg" class="flow-svg" viewBox="0 0 920 256" role="img" aria-label="Talent Market Scout execution graph">
+            <defs>
+              <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#3b82f6"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+            <g id="flow-guides"></g>
+            <g id="flow-edges"></g>
+            <g id="flow-nodes"></g>
+          </svg>
+        </div>
+        <div class="flow-status">
+          <span id="flow-latest">Starting pipeline…</span>
+          <span id="flow-elapsed" style="font-family:var(--mono);font-size:0.74rem;"></span>
+        </div>
+        <details class="flow-log">
+          <summary>Execution Log</summary>
+          <ul id="steps-list" class="timeline"></ul>
+        </details>
+      </section>
+
+      <div id="error-banner" class="banner hidden" role="alert"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="panel empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="m7 14 4-4 4 3 5-6"></path>
+          </svg>
+        </div>
+        <h2>Evidence-backed hiring market briefs</h2>
+        <p>Enter a role and location on the left. Talent Market Scout clarifies ambiguity, gathers live Google Jobs postings via SerpApi, computes deterministic compensation &amp; skill metrics, and produces a client-ready brief.</p>
+        <div class="empty-steps">
+          <div class="empty-step"><strong>1. Clarify (HITL)</strong><span>Pauses via LangGraph <code>interrupt()</code> when a request is ambiguous.</span></div>
+          <div class="empty-step"><strong>2. Gather &amp; Filter</strong><span>Applies role, company type, salary, and dynamic year-range filters.</span></div>
+          <div class="empty-step"><strong>3. Grounded Brief</strong><span>Pure-Python median, IQR, skill counts, and confidence tags.</span></div>
+        </div>
+      </div>
+
+      <!-- HITL Pause Card -->
+      <section id="hitl-card" class="panel hitl-panel hidden" aria-live="polite">
+        <h2 id="hitl-title">Action Required</h2>
+        <p id="hitl-subtitle"></p>
+        <form id="hitl-form">
+          <div id="hitl-fields"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button id="resume-btn" type="submit" class="btn btn-warn">Submit &amp; Resume</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Output Card -->
+      <section id="output-card" class="panel hidden" aria-label="Market brief output">
+        <div class="tabs-bar">
+          <div class="tablist" role="tablist" aria-label="Brief views">
+            <button type="button" role="tab" id="tab-brief" aria-selected="true">Executive Brief</button>
+            <button type="button" role="tab" id="tab-postings" aria-selected="false">Source Postings (0)</button>
+            <button type="button" role="tab" id="tab-json" aria-selected="false">Raw JSON</button>
+          </div>
+          <div class="tab-actions">
+            <button id="copy-json-btn" type="button" class="btn btn-ghost">Copy JSON</button>
+            <button id="download-md-btn" type="button" class="btn btn-ghost">Download MD</button>
+            <button id="download-json-btn" type="button" class="btn btn-ghost">Download JSON</button>
+          </div>
+        </div>
+
+        <div id="telemetry-bar" class="telemetry hidden"></div>
+
+        <div role="tabpanel" id="panel-brief" aria-labelledby="tab-brief" tabindex="0">
+          <div id="brief-content"></div>
+        </div>
+
+        <div role="tabpanel" id="panel-postings" aria-labelledby="tab-postings" hidden="until-found">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div class="theme-seg" role="group" aria-label="Postings scope">
+              <button type="button" id="scope-matched-btn" data-postings-scope="matched" aria-pressed="true">Matched Only (0)</button>
+              <button type="button" id="scope-all-btn" data-postings-scope="all" aria-pressed="false">All Fetched (0)</button>
+            </div>
+            <span style="font-size:0.74rem;color:var(--muted);">Ranked by composite relevance, location &amp; recency score</span>
+          </div>
+          <div class="filter-row">
+            <input id="postings-filter" type="text" placeholder="Search title, company, or location...">
+            <select id="postings-ctype-filter" aria-label="Filter by company type">
+              <option value="all">All company types</option>
+              <option value="product">Product</option>
+              <option value="service">Service</option>
+              <option value="startup">Startup</option>
+              <option value="enterprise">Enterprise</option>
+              <option value="staffing">Staffing</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div tabindex="0" role="region" aria-label="Source postings table" class="table-wrapper">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Role</th><th>Score</th><th>Company</th><th>Type</th><th>Exp</th><th>Location</th><th>Salary</th><th>Posted</th>
+                </tr>
+              </thead>
+              <tbody id="postings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-json" aria-labelledby="tab-json" hidden="until-found">
+          <pre id="raw-json-pre" class="code-panel"></pre>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      threadId: null, userId: "default", requirePlanApproval: false,
+      interruptType: null, clarifyQuestions: [],
+      brief: null, briefMarkdown: "", postings: [], postingsScope: "matched",
+      totalDurationMs: 0, tokenUsage: {}, estimatedCostUsd: 0,
+    };
+    const $ = (id) => document.getElementById(id);
+
+    // Health badge
+    fetch("/health").then((r) => r.json()).then((d) => {
+      if (d && d.persistence) {
+        $("db-pill-text").textContent = d.persistence;
+        $("db-pill").classList.remove("hidden");
+      }
+    }).catch(() => {});
+
+    // Theme switcher
+    const themeBtns = Array.from(document.querySelectorAll("[data-theme-btn]"));
+    function applyTheme(mode) {
+      if (mode === "system") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", mode);
+      themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === mode)));
+      try { localStorage.setItem("tms-theme", mode); } catch (_) {}
+    }
+    themeBtns.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.themeBtn)));
+    try {
+      const saved = localStorage.getItem("tms-theme");
+      if (saved === "light" || saved === "dark" || saved === "system") applyTheme(saved);
+    } catch (_) {}
+
+    // Examples & experience quick ranges
+    document.querySelectorAll("[data-example]").forEach((c) => c.addEventListener("click", () => {
+      $("query-input").value = c.dataset.example || "";
+      $("query-input").focus();
+    }));
+    const EXP_PRESETS = { any: ["", ""], entry: ["0", "2"], mid: ["2", "5"], senior: ["5", "8"], lead_staff: ["8", ""] };
+    $("f-exp-level").addEventListener("change", (e) => {
+      const p = EXP_PRESETS[e.target.value];
+      if (p) { $("f-min-exp").value = p[0]; $("f-max-exp").value = p[1]; }
+      validateFilters();
+    });
+    document.querySelectorAll("[data-exp-range]").forEach((b) => b.addEventListener("click", () => {
+      const [mn, mx] = (b.dataset.expRange || ",").split(",");
+      $("f-min-exp").value = mn; $("f-max-exp").value = mx;
+      validateFilters();
+    }));
+
+    function collectFilters() {
+      const numOrNull = (id) => ($(id).value.trim() === "" ? null : Number($(id).value));
+      return {
+        experience_level: $("f-exp-level").value,
+        min_experience_years: numOrNull("f-min-exp"),
+        max_experience_years: numOrNull("f-max-exp"),
+        employment_type: $("f-emp-type").value,
+        work_mode: $("f-work-mode").value,
+        company_type: $("f-company-type").value,
+        max_days_old: Number($("f-days").value) || 30,
+        salary_min: numOrNull("f-sal-min"),
+        salary_max: numOrNull("f-sal-max"),
+        currency: $("f-currency").value || null,
+      };
+    }
+
+    function validateFilters() {
+      const f = collectFilters();
+      const errs = [];
+      if (f.min_experience_years !== null && (f.min_experience_years < 0 || f.min_experience_years > 30 || !Number.isInteger(f.min_experience_years)))
+        errs.push("Min experience must be an integer 0–30.");
+      if (f.max_experience_years !== null && (f.max_experience_years < 0 || f.max_experience_years > 30 || !Number.isInteger(f.max_experience_years)))
+        errs.push("Max experience must be an integer 0–30.");
+      if (f.min_experience_years !== null && f.max_experience_years !== null && f.min_experience_years > f.max_experience_years)
+        errs.push("Min experience cannot exceed Max experience.");
+      if (f.salary_min !== null && f.salary_min < 0) errs.push("Min salary must be ≥ 0.");
+      if (f.salary_max !== null && f.salary_max < 0) errs.push("Max salary must be ≥ 0.");
+      if (f.salary_min !== null && f.salary_max !== null && f.salary_min > f.salary_max)
+        errs.push("Min salary cannot exceed Max salary.");
+
+      const el = $("filter-error");
+      if (errs.length) { el.textContent = errs.join(" "); el.style.color = "var(--bad)"; el.classList.remove("hidden"); $("run-btn").disabled = true; }
+      else { if (el.style.color !== "var(--warn)") { el.classList.add("hidden"); el.textContent = ""; } $("run-btn").disabled = false; }
+
+      let cnt = 0;
+      if (f.experience_level !== "any") cnt++;
+      if (f.min_experience_years !== null || f.max_experience_years !== null) cnt++;
+      if (f.employment_type !== "any") cnt++;
+      if (f.work_mode !== "any") cnt++;
+      if (f.company_type !== "any") cnt++;
+      if (f.max_days_old !== 30) cnt++;
+      if (f.salary_min !== null || f.salary_max !== null) cnt++;
+      if (f.currency) cnt++;
+      $("filter-count-badge").textContent = String(cnt);
+      $("filter-count-badge").classList.toggle("hidden", cnt === 0);
+      return errs.length === 0;
+    }
+
+    // Proactive min/max clamping so invalid ranges (e.g. min=6, max=1) cannot be entered.
+    function showFilterHint(msg) {
+      const el = $("filter-error");
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.textContent = msg;
+      el.style.color = "var(--warn)";
+      el.classList.remove("hidden");
+    }
+    function syncExpConstraints(source) {
+      const minEl = $("f-min-exp"), maxEl = $("f-max-exp");
+      let minV = minEl.value.trim() === "" ? null : Math.round(Number(minEl.value));
+      let maxV = maxEl.value.trim() === "" ? null : Math.round(Number(maxEl.value));
+      let hint = "";
+
+      if (minV !== null) {
+        if (minV < 0) { minV = 0; minEl.value = "0"; }
+        if (minV > 30) { minV = 30; minEl.value = "30"; }
+      }
+      if (maxV !== null) {
+        if (maxV < 0) { maxV = 0; maxEl.value = "0"; }
+        if (maxV > 30) { maxV = 30; maxEl.value = "30"; }
+      }
+
+      if (source === "min" && minV !== null) {
+        maxEl.min = String(minV);
+        if (maxV !== null && maxV < minV) {
+          maxEl.value = String(minV);
+          hint = `Max years adjusted to ${minV} (must be ≥ min).`;
+        }
+      } else if (source === "max" && maxV !== null) {
+        minEl.max = String(maxV);
+        if (minV !== null && maxV < minV) {
+          maxEl.value = String(minV);
+          hint = `Max years cannot be below min (${minV}).`;
+        }
+      } else {
+        maxEl.min = minV !== null ? String(minV) : "0";
+        minEl.max = maxV !== null ? String(maxV) : "30";
+      }
+      if (hint) showFilterHint(hint);
+      validateFilters();
+    }
+    function syncSalaryConstraints(source) {
+      const minEl = $("f-sal-min"), maxEl = $("f-sal-max");
+      const minV = minEl.value.trim() === "" ? null : Number(minEl.value);
+      const maxV = maxEl.value.trim() === "" ? null : Number(maxEl.value);
+      if (minV !== null && minV < 0) minEl.value = "0";
+      if (maxV !== null && maxV < 0) maxEl.value = "0";
+      const lo = minEl.value.trim() === "" ? null : Number(minEl.value);
+      const hi = maxEl.value.trim() === "" ? null : Number(maxEl.value);
+      if (source === "min" && lo !== null && hi !== null && hi < lo) {
+        maxEl.value = String(lo);
+        showFilterHint(`Max salary adjusted to ${lo.toLocaleString()} (must be ≥ min).`);
+      } else if (source === "max" && lo !== null && hi !== null && hi < lo) {
+        maxEl.value = String(lo);
+        showFilterHint(`Max salary cannot be below min (${lo.toLocaleString()}).`);
+      }
+      validateFilters();
+    }
+
+    $("f-min-exp").addEventListener("change", () => syncExpConstraints("min"));
+    $("f-max-exp").addEventListener("change", () => syncExpConstraints("max"));
+    $("f-sal-min").addEventListener("change", () => syncSalaryConstraints("min"));
+    $("f-sal-max").addEventListener("change", () => syncSalaryConstraints("max"));
+    ["f-exp-level","f-emp-type","f-work-mode","f-company-type","f-days","f-currency"]
+      .forEach((id) => $(id).addEventListener("change", () => { showFilterHint(""); validateFilters(); }));
+    $("reset-filters-btn").addEventListener("click", () => {
+      $("f-exp-level").value = "any"; $("f-emp-type").value = "any"; $("f-work-mode").value = "any";
+      $("f-company-type").value = "any"; $("f-min-exp").value = ""; $("f-max-exp").value = "";
+      $("f-min-exp").max = "30"; $("f-max-exp").min = "0";
+      $("f-days").value = "30"; $("f-currency").value = ""; $("f-sal-min").value = ""; $("f-sal-max").value = "";
+      showFilterHint(""); validateFilters();
+    });
+
+    // Accessible Tabs
+    const tabMap = [
+      { tab: $("tab-brief"), panel: $("panel-brief") },
+      { tab: $("tab-postings"), panel: $("panel-postings") },
+      { tab: $("tab-json"), panel: $("panel-json") },
+    ];
+    function selectTab(target) {
+      tabMap.forEach(({ tab, panel }) => {
+        const on = tab === target;
+        tab.setAttribute("aria-selected", String(on));
+        if (on) { panel.removeAttribute("hidden"); panel.setAttribute("tabindex", "0"); }
+        else { panel.setAttribute("hidden", "until-found"); panel.removeAttribute("tabindex"); }
+      });
+    }
+    tabMap.forEach(({ tab, panel }, i) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); const n = tabMap[(i + 1) % tabMap.length].tab; n.focus(); selectTab(n); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); const p = tabMap[(i - 1 + tabMap.length) % tabMap.length].tab; p.focus(); selectTab(p); }
+      });
+      panel.addEventListener("beforematch", () => selectTab(tab));
+    });
+
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const fmtMs = (ms) => { const n = Number(ms); if (!Number.isFinite(n) || n < 0) return ""; return n >= 1000 ? `${(n/1000).toFixed(2)}s` : `${Math.round(n)} ms`; };
+    const fmtMoney = (v, c) => {
+      if (v == null || !Number.isFinite(Number(v))) return "—";
+      try { return new Intl.NumberFormat(c === "INR" ? "en-IN" : "en-US", { style: "currency", currency: c || "USD", maximumFractionDigits: 0 }).format(Number(v)); }
+      catch (_) { return `${c || ""} ${Math.round(Number(v)).toLocaleString()}`.trim(); }
+    };
+    const fmtExp = (lo, hi) => {
+      if (lo == null && hi == null) return "—";
+      if (lo != null && hi != null) return lo === hi ? `${lo}y` : `${lo}–${hi}y`;
+      return lo != null ? `${lo}+y` : `≤${hi}y`;
+    };
+    const confBadge = (l) => {
+      const k = String(l || "").toLowerCase();
+      return k === "high" || k === "favourable" ? "b-ok" : (k === "medium" || k === "competitive" ? "b-warn" : "b-bad");
+    };
+    const ctypeColor = { product: "#2563eb", service: "#059669", startup: "#10b981", enterprise: "#4f46e5", staffing: "#d97706", unknown: "#64748b" };
+    const AVATAR_PALETTE = ["#2563eb", "#059669", "#4f46e5", "#0891b2", "#d97706", "#be185d", "#334155"];
+    function initials(name) {
+      const words = String(name || "?").trim().split(/\s+/).filter(Boolean);
+      return ((words[0]?.[0] || "?") + (words[1]?.[0] || "")).toUpperCase();
+    }
+    function avatarColor(name) {
+      let h = 0; const s = String(name || "");
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast"); if (!el) return;
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+    const RECENT_KEY = "tms-recent-briefs-v1";
+    function loadRecentBriefs() {
+      try { const r = JSON.parse(sessionStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(r) ? r : []; }
+      catch (_) { return []; }
+    }
+    function saveRecentBrief(entry) {
+      const list = loadRecentBriefs().filter((x) => `${x.brief.role}|${x.brief.location}` !== `${entry.brief.role}|${entry.brief.location}`);
+      list.unshift(entry);
+      const trimmed = list.slice(0, 5);
+      try { sessionStorage.setItem(RECENT_KEY, JSON.stringify(trimmed)); } catch (_) {}
+      renderRecentBriefs(trimmed);
+    }
+    function renderRecentBriefs(list = loadRecentBriefs()) {
+      if (!list.length) { $("recent-runs-panel").classList.add("hidden"); return; }
+      $("recent-count").textContent = String(list.length);
+      $("recent-list").innerHTML = list.map((item, idx) => `
+        <button type="button" class="recent-item" data-recent-idx="${idx}">
+          <span style="min-width:0;display:grid;">
+            <span class="recent-item-title">${esc(item.brief.role)}</span>
+            <span class="recent-item-meta">${esc(item.brief.location || "Any")} &middot; ${item.brief.metrics?.relevant_postings ?? 0} jobs</span>
+          </span>
+          <span class="badge ${confBadge(item.brief.hiring_outlook?.label)}" style="font-size:0.65rem;">${esc(item.brief.hiring_outlook?.label || "—")}</span>
+        </button>`).join("");
+      $("recent-list").querySelectorAll("[data-recent-idx]").forEach((btn) => btn.addEventListener("click", () => {
+        const entry = list[Number(btn.dataset.recentIdx)];
+        if (!entry) return;
+        state.brief = entry.brief; state.briefMarkdown = entry.briefMarkdown || "";
+        state.postings = entry.postings || []; state.totalDurationMs = entry.totalDurationMs || 0;
+        state.tokenUsage = entry.tokenUsage || {}; state.estimatedCostUsd = entry.estimatedCostUsd || 0;
+        renderBrief();
+        showToast(`Loaded brief: ${entry.brief.role}`);
+      }));
+      $("recent-runs-panel").classList.remove("hidden");
+    }
+    renderRecentBriefs();
+    const ctypeBadgeCls = { product: "b-indigo", service: "b-teal", startup: "b-ok", enterprise: "b-indigo", staffing: "b-warn", unknown: "b-muted" };
+
+    function showError(msg) { $("error-banner").textContent = msg; $("error-banner").classList.remove("hidden"); }
+    function clearError() { $("error-banner").classList.add("hidden"); }
+
+    // Visual Node-Graph Pipeline renderer (3-lane staggered layout: top y=54, main y=128, bottom y=202)
+    const FLOW_NODES = [
+      { id: "intake_request", label: "Intake", x: 52, y: 128, icon: "play", shape: "rect" },
+      { id: "clear_gate", label: "Clear?", x: 144, y: 128, icon: "branch", shape: "diamond" },
+      { id: "clarify_with_user", label: "Clarify", x: 222, y: 54, icon: "clock", shape: "rect" },
+      { id: "plan_search", label: "Plan", x: 298, y: 128, icon: "gear", shape: "rect" },
+      { id: "approve_plan", label: "Approve", x: 374, y: 202, icon: "clock", shape: "rect" },
+      { id: "fetch_postings", label: "Fetch", x: 452, y: 128, icon: "search", shape: "rect" },
+      { id: "broaden_search", label: "Broaden", x: 500, y: 54, icon: "retry", shape: "rect" },
+      { id: "enough_gate", label: "Enough?", x: 548, y: 128, icon: "branch", shape: "diamond" },
+      { id: "analyze_batch", label: "Analyze", x: 644, y: 128, icon: "bolt", shape: "rect" },
+      { id: "web_search_fallback", label: "Web Fallback", x: 694, y: 202, icon: "globe", shape: "rect" },
+      { id: "merge_analysis", label: "Merge", x: 744, y: 128, icon: "sum", shape: "rect" },
+      { id: "write_brief", label: "Brief", x: 858, y: 128, icon: "check", shape: "rect", terminal: true },
+    ];
+    const FLOW_EDGES = [
+      ["intake_request", "clear_gate", "M76,128 L118,128"],
+      ["clear_gate", "clarify_with_user", "M162,110 C176,66 184,54 198,54"],
+      ["clarify_with_user", "plan_search", "M246,54 C264,54 274,80 286,104"],
+      ["clear_gate", "plan_search", "M170,128 L274,128"],
+      ["plan_search", "fetch_postings", "M322,128 L428,128"],
+      ["plan_search", "approve_plan", "M314,152 C328,190 338,202 350,202"],
+      ["approve_plan", "fetch_postings", "M398,202 C414,202 424,182 438,152"],
+      ["fetch_postings", "enough_gate", "M476,128 L522,128"],
+      ["enough_gate", "broaden_search", "M542,106 C538,68 534,54 524,54"],
+      ["broaden_search", "fetch_postings", "M476,54 C462,54 456,74 452,104"],
+      ["enough_gate", "analyze_batch", "M574,128 L620,128"],
+      ["enough_gate", "web_search_fallback", "M558,148 C584,198 624,202 670,202"],
+      ["analyze_batch", "merge_analysis", "M668,128 L720,128"],
+      ["merge_analysis", "web_search_fallback", "M738,152 C730,188 726,202 718,202"],
+      ["merge_analysis", "write_brief", "M768,128 L834,128"],
+      ["web_search_fallback", "write_brief", "M718,202 C788,202 814,166 840,146"],
+    ];
+    const FLOW_ICONS = {
+      play: `<path d="M-4,-6 L6,0 L-4,6 Z"/>`,
+      gear: `<circle r="4"/><path d="M0,-8 V-5.5 M0,5.5 V8 M-8,0 H-5.5 M5.5,0 H8 M-5.6,-5.6 L-3.8,-3.8 M3.8,3.8 L5.6,5.6 M5.6,-5.6 L3.8,-3.8 M-3.8,3.8 L-5.6,5.6"/>`,
+      branch: `<path d="M0,7 V-2 M0,-2 C0,-5 -5,-5 -5,-8 M0,-2 C0,-5 5,-5 5,-8"/><path d="M-7,-6 L-5,-8 L-3,-6 M3,-6 L5,-8 L7,-6"/>`,
+      clock: `<circle r="7"/><path d="M0,-4 V0 L3,2"/>`,
+      search: `<circle cx="-1.5" cy="-1.5" r="5"/><path d="M2.2,2.2 L6.5,6.5"/>`,
+      retry: `<path d="M6,-2 A6.5,6.5 0 1 1 3,-5.8"/><path d="M6,-6.5 V-1.5 H1"/>`,
+      bolt: `<path d="M1,-8 L-6,1 H0 L-1,8 L6,-1 H0 Z"/>`,
+      sum: `<path d="M5,-6 H-5 L1,0 L-5,6 H5"/>`,
+      globe: `<circle r="6.8"/><path d="M-6.8,0 H6.8 M0,-6.8 C3,-3 3,3 0,6.8 M0,-6.8 C-3,-3 -3,3 0,6.8"/>`,
+      check: `<path d="M-5.5,0.5 L-1.5,4.5 L6,-4"/>`,
+    };
+    const flowState = { nodes: {}, edges: new Set(), retries: 0 };
+
+    function renderFlowGraph() {
+      const guides = $("flow-guides"), edgesG = $("flow-edges"), nodesG = $("flow-nodes");
+      if (!guides || !edgesG || !nodesG) return;
+      guides.innerHTML = FLOW_NODES.filter((n) => n.y === 128)
+        .map((n) => `<line class="flow-guide" x1="${n.x}" y1="${n.y + 26}" x2="${n.x}" y2="250"/>`).join("");
+      edgesG.innerHTML = FLOW_EDGES.map(([a, b, d]) => {
+        const active = flowState.edges.has(`${a}->${b}`);
+        return `<path class="flow-edge ${active ? "active" : ""}" d="${d}"/>`;
+      }).join("");
+      nodesG.innerHTML = FLOW_NODES.map((n) => {
+        const st = flowState.nodes[n.id] || {};
+        const cls = `flow-node ${n.terminal ? "terminal" : ""} ${st.status || ""}`;
+        const shape = n.shape === "diamond"
+          ? `<g transform="rotate(45)"><rect class="fn-box" x="-18" y="-18" width="36" height="36" rx="7"/></g>`
+          : `<rect class="fn-box" x="-24" y="-24" width="48" height="48" rx="12"/><rect class="fn-inner" x="-16" y="-16" width="32" height="32" rx="8"/>`;
+        const pOff = n.shape === "diamond" ? 26 : 24;
+        const ports = `<circle class="fn-port" cx="${-pOff}" cy="0" r="2.6"/><circle class="fn-port" cx="${pOff}" cy="0" r="2.6"/>`;
+        const tVal = st.durationMs != null ? fmtMs(st.durationMs) : (n.id === "broaden_search" && flowState.retries > 0 ? `×${flowState.retries}` : "");
+        const isTop = n.y < 80;
+        const labelHtml = isTop
+          ? `<text class="fn-label" y="${tVal ? -39 : -31}">${esc(n.label)}</text>${tVal ? `<text class="fn-time" y="-28">${esc(tVal)}</text>` : ""}`
+          : `<text class="fn-label" y="36">${esc(n.label)}</text>${tVal ? `<text class="fn-time" y="47">${esc(tVal)}</text>` : ""}`;
+        return `<g class="${cls}" transform="translate(${n.x},${n.y})">${shape}${ports}<g class="fn-icon">${FLOW_ICONS[n.icon] || ""}</g>${labelHtml}</g>`;
+      }).join("");
+    }
+
+    function resetFlowGraph() {
+      flowState.nodes = {};
+      flowState.edges = new Set();
+      flowState.retries = 0;
+      $("flow-badge").textContent = "Running";
+      $("flow-badge").className = "badge b-indigo";
+      $("flow-latest").textContent = "Starting pipeline…";
+      $("flow-elapsed").textContent = "";
+      renderFlowGraph();
+    }
+
+    function updateFlowGraph(node, status, durationMs) {
+      // Ignore no-op approve_plan events when plan approval is disabled.
+      if (node === "approve_plan" && !state.requirePlanApproval && !flowState.nodes.approve_plan && status !== "paused") {
+        return;
+      }
+      flowState.nodes[node] = { status, durationMs };
+      if (node === "intake_request") flowState.nodes.clear_gate = { status: "done" };
+      if (node === "intake_request") flowState.edges.add("intake_request->clear_gate");
+      if (node === "clarify_with_user") {
+        flowState.edges.add("clear_gate->clarify_with_user");
+        if (status === "done") flowState.edges.add("clarify_with_user->plan_search");
+      }
+      if (node === "plan_search") {
+        if (!flowState.nodes.clarify_with_user) flowState.edges.add("clear_gate->plan_search");
+      }
+      if (node === "approve_plan") {
+        flowState.edges.add("plan_search->approve_plan");
+        if (status === "done") flowState.edges.add("approve_plan->fetch_postings");
+      }
+      if (node === "fetch_postings") {
+        if (!flowState.nodes.approve_plan) flowState.edges.add("plan_search->fetch_postings");
+        flowState.edges.add("fetch_postings->enough_gate");
+        flowState.nodes.enough_gate = { status: "done" };
+      }
+      if (node === "broaden_search") {
+        flowState.retries += 1;
+        flowState.edges.add("enough_gate->broaden_search");
+        flowState.edges.add("broaden_search->fetch_postings");
+      }
+      if (node === "analyze_batch") flowState.edges.add("enough_gate->analyze_batch");
+      if (node === "merge_analysis") flowState.edges.add("analyze_batch->merge_analysis");
+      if (node === "web_search_fallback") {
+        if (flowState.nodes.merge_analysis) flowState.edges.add("merge_analysis->web_search_fallback");
+        else flowState.edges.add("enough_gate->web_search_fallback");
+        flowState.edges.add("web_search_fallback->write_brief");
+      }
+      if (node === "write_brief") {
+        if (flowState.nodes.merge_analysis && !flowState.edges.has("merge_analysis->web_search_fallback")) {
+          flowState.edges.add("merge_analysis->write_brief");
+        }
+        $("flow-badge").textContent = "Complete";
+        $("flow-badge").className = "badge b-ok";
+      }
+      if (status === "paused") {
+        $("flow-badge").textContent = "Paused (HITL)";
+        $("flow-badge").className = "badge b-warn";
+      }
+      renderFlowGraph();
+    }
+
+    function addStep(node, summary, status = "done", durationMs = null) {
+      $("progress-card").classList.remove("hidden");
+      $("empty-state").classList.add("hidden");
+      $("flow-latest").innerHTML = `<strong>${esc(node)}</strong> — ${esc(summary)}`;
+      if (durationMs != null) $("flow-elapsed").textContent = fmtMs(durationMs);
+      updateFlowGraph(node, status, durationMs);
+      const list = $("steps-list");
+      const timeHtml = durationMs != null ? `<span class="tl-ms">${esc(fmtMs(durationMs))}</span>` : "";
+      // Replace paused HITL row in-place on completion so approve_plan/clarify never appear twice.
+      if (status === "done") {
+        const pausedItems = list.querySelectorAll("li.tl-item.paused");
+        for (const item of pausedItems) {
+          if (item.dataset.node === node) {
+            item.classList.remove("paused");
+            item.innerHTML = `<span class="tl-dot">✓</span><div class="tl-body"><div class="tl-node">${esc(node)}</div><div class="tl-msg">${esc(summary)}</div></div>${timeHtml}`;
+            return;
+          }
+        }
+      }
+      const li = document.createElement("li");
+      li.dataset.node = node;
+      li.className = `tl-item ${status === "paused" ? "paused" : ""}`;
+      li.innerHTML = `<span class="tl-dot">${status === "paused" ? "?" : "✓"}</span><div class="tl-body"><div class="tl-node">${esc(node)}</div><div class="tl-msg">${esc(summary)}</div></div>${timeHtml}`;
+      list.appendChild(li);
+    }
+
+    function renderBrief() {
+      const b = state.brief;
+      if (!b) return;
+      const m = b.metrics || {}, comp = m.compensation || {}, cur = comp.currency || "USD", rn = b.run_notes || {};
+
+      const totTok = Number(state.tokenUsage.total_tokens || rn.token_usage?.total_tokens || 0);
+      const inTok = Number(state.tokenUsage.input_tokens || rn.token_usage?.input_tokens || 0);
+      const outTok = Number(state.tokenUsage.output_tokens || rn.token_usage?.output_tokens || 0);
+      const cost = Number(state.estimatedCostUsd || rn.estimated_cost_usd || 0);
+      const parts = [];
+      if (state.totalDurationMs > 0) parts.push(`<span>Duration: <strong>${esc(fmtMs(state.totalDurationMs))}</strong></span>`);
+      if (totTok > 0) parts.push(`<span>Tokens: <strong>${totTok.toLocaleString()}</strong> (${inTok.toLocaleString()} in / ${outTok.toLocaleString()} out)</span>`);
+      if (cost > 0) parts.push(`<span>Est. cost: <strong>$${cost.toFixed(5)}</strong></span>`);
+      if (parts.length) { $("telemetry-bar").innerHTML = parts.join(""); $("telemetry-bar").classList.remove("hidden"); }
+
+      const relax = m.filter_relaxation || rn.filter_relaxation || null;
+      const relaxedKeys = (relax && relax.relaxed_keys) || {};
+      const af = Object.entries(rn.active_filters || m.active_filters || {});
+      const afHtml = af.length
+        ? `<div class="filter-pills"><span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Filters:</span>${af.map(([k, v]) => {
+            if (Object.prototype.hasOwnProperty.call(relaxedKeys, k)) {
+              return `<span class="badge b-relaxed" title="Expanded from strict filter">${esc(k)}: ${esc(relaxedKeys[k])}</span>`;
+            }
+            return `<span class="badge b-indigo">${esc(k)}: ${esc(v)}</span>`;
+          }).join("")}</div>`
+        : "";
+      const relaxBannerHtml = relax
+        ? `<div class="relax-banner" role="status" aria-live="polite">
+            <div class="relax-banner-title">
+              <span>&#9888; Narrow Filter Fallback Applied</span>
+              <span class="badge b-relaxed">${Number(relax.strict_match_count ?? 0)} strict &rarr; ${Number(relax.expanded_match_count ?? m.relevant_postings ?? 0)} analyzed</span>
+            </div>
+            <div>${esc(relax.reason || "Exact filters matched too few postings.")} To provide an evidence-backed market benchmark, secondary filters were expanded:</div>
+            <div class="relax-banner-changes">${(relax.changes || []).map((ch) => `<span class="badge b-relaxed">${esc(ch)}</span>`).join("")}</div>
+          </div>`
+        : "";
+
+      let rangeHtml = "";
+      if (comp.disclosed_count > 0 && comp.min_val != null && comp.max_val != null && comp.max_val > comp.min_val) {
+        const span = comp.max_val - comp.min_val;
+        const p25 = Math.max(0, Math.min(100, (((comp.p25 ?? comp.min_val) - comp.min_val) / span) * 100));
+        const p75 = Math.max(p25 + 2, Math.min(100, (((comp.p75 ?? comp.max_val) - comp.min_val) / span) * 100));
+        const med = Math.max(0, Math.min(100, (((comp.median ?? comp.min_val) - comp.min_val) / span) * 100));
+        rangeHtml = `
+          <div class="range-card">
+            <div class="range-head">
+              <span>Disclosed Annual Compensation (${esc(cur)})</span>
+              <span style="font-family:var(--mono);font-size:0.77rem;">Median ${esc(fmtMoney(comp.median, cur))} &middot; IQR ${esc(fmtMoney(comp.p25, cur))}–${esc(fmtMoney(comp.p75, cur))}</span>
+            </div>
+            <div class="range-track"><div class="range-iqr" style="left:${p25}%;width:${p75 - p25}%"></div><div class="range-med" style="left:${med}%"></div></div>
+            <div class="range-ends"><span>Min ${esc(fmtMoney(comp.min_val, cur))}</span><span>Max ${esc(fmtMoney(comp.max_val, cur))}</span></div>
+          </div>`;
+      }
+
+      const skills = m.top_skills || [];
+      const maxSk = skills.reduce((mx, s) => Math.max(mx, s.count || 0), 1);
+      const skillsHtml = skills.length
+        ? skills.slice(0, 10).map((s) => `<div class="bar-row"><span class="bar-lbl" title="${esc(s.name)}">${esc(s.name)}</span><div class="bar-bg"><div class="bar-fill" style="width:${Math.round((s.count / maxSk) * 100)}%"></div></div><span class="bar-stat">${s.count} (${Number(s.pct || 0).toFixed(0)}%)</span></div>`).join("")
+        : `<p style="font-size:0.8rem;color:var(--muted);margin:0;">No recurring skills extracted.</p>`;
+
+      const ctypes = m.company_type_breakdown || [];
+      const totCt = ctypes.reduce((sum, c) => sum + (c.count || 0), 0) || 1;
+      const segHtml = ctypes.length
+        ? `<div class="seg-bar">${ctypes.map((c) => `<div style="width:${(c.count / totCt) * 100}%;background:${ctypeColor[c.name] || "#94a3b8"}" title="${esc(c.name)}: ${c.count}"></div>`).join("")}</div>` +
+          ctypes.map((c) => `<div class="bar-row"><span class="bar-lbl" style="text-transform:capitalize;">${esc(c.name)}</span><div class="bar-bg"><div class="bar-fill teal" style="width:${Math.round((c.count / totCt) * 100)}%;background:${ctypeColor[c.name] || "#94a3b8"}"></div></div><span class="bar-stat">${c.count} (${Number(c.pct || 0).toFixed(0)}%)</span></div>`).join("")
+        : `<p style="font-size:0.8rem;color:var(--muted);margin:0;">No company-type data.</p>`;
+
+      const rec = b.recommendations || {};
+      const pills = (rec.top_skills_to_lead || []).map((s) => `<span class="badge b-indigo">${esc(s)}</span>`).join(" ");
+      const insRows = (b.insights || []).map((i) => `
+        <tr>
+          <th>${esc(i.category)}</th>
+          <td data-label="Insight">${esc(i.statement)}</td>
+          <td data-label="Confidence"><span class="badge ${confBadge(i.confidence)}">${esc(i.confidence)}</span></td>
+          <td data-label="Postings" style="font-family:var(--mono);">${Number(i.supporting_postings_count || 0)}</td>
+        </tr>`).join("");
+
+      const audit = [
+        `<li><strong>Indexed / Fetched / Pre-filter / Analyzed:</strong> ${rn.indexed_market_count ?? 0} / ${rn.total_fetched ?? 0} / ${m.pre_filter_relevant_count ?? m.relevant_postings ?? 0} / ${rn.postings_analyzed ?? 0}</li>`,
+        `<li><strong>Broaden Retries Used:</strong> ${rn.retries_used ?? 0}</li>`,
+        `<li><strong>Predicted Salaries Excluded:</strong> ${rn.predicted_salaries_excluded ?? 0}</li>`,
+      ];
+      if ((rn.questions_asked || []).length) audit.push(`<li><strong>Questions:</strong> ${esc(rn.questions_asked.join(" | "))}</li>`);
+      if ((rn.answers_given || []).length) audit.push(`<li><strong>Answers:</strong> ${esc(rn.answers_given.join(" | "))}</li>`);
+      if ((rn.assumptions || []).length) audit.push(`<li><strong>Assumptions:</strong> ${esc(rn.assumptions.join(" | "))}</li>`);
+      if ((rn.warnings || []).length) audit.push(`<li><strong>Warnings:</strong> ${esc(rn.warnings.join(" | "))}</li>`);
+
+      const topEmps = (m.top_employers || []).slice(0, 6);
+      const empStripHtml = topEmps.length
+        ? `<div class="emp-strip" aria-label="Top hiring employers">${topEmps.map((e) => `<span class="emp-pill"><span class="avatar-dot" style="background:${avatarColor(e.name)}">${esc(initials(e.name))}</span><span>${esc(e.name)}</span><span style="color:var(--muted);font-family:var(--mono);font-size:0.7rem;">${e.count}</span></span>`).join("")}</div>`
+        : "";
+
+      $("brief-content").innerHTML = `
+        <div class="brief-hero anim-in">
+          <div>
+            <h2>${esc(b.role)} &mdash; ${esc(b.location || "Unspecified")}</h2>
+            <div class="brief-meta">Country: ${esc((b.country_code || "").toUpperCase())} &middot; Generated ${esc(b.generated_at ? new Date(b.generated_at).toLocaleString() : "")}</div>
+          </div>
+          <span class="badge ${confBadge(b.hiring_outlook?.label)}" style="font-size:0.8rem;padding:6px 13px;">${esc(b.hiring_outlook?.label || "Competitive")}</span>
+        </div>
+        ${afHtml}
+        ${relaxBannerHtml}
+        ${empStripHtml}
+        <p style="margin:0 0 6px;font-size:0.94rem;">${esc(b.summary)}</p>
+        <p style="margin:0;font-size:0.82rem;color:var(--muted);"><strong>Outlook rationale:</strong> ${esc(b.hiring_outlook?.reason || "")}</p>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Median Salary</div><div class="kpi-val">${comp.disclosed_count ? esc(fmtMoney(comp.median, cur)) : "N/A"}</div><div class="kpi-note">${comp.disclosed_count || 0} disclosed (${Number(comp.disclosure_rate_pct || 0).toFixed(1)}%)</div></div>
+          <div class="kpi teal"><div class="kpi-label">Matching Postings</div><div class="kpi-val">${m.relevant_postings ?? 0}</div><div class="kpi-note">${relax ? `strict: ${Number(relax.strict_match_count ?? 0)} &middot; ` : ""}${m.total_fetched ?? 0} fetched &middot; ${m.indexed_market_count ?? 0} indexed</div></div>
+          <div class="kpi"><div class="kpi-label">7-Day Freshness</div><div class="kpi-val">${Number(m.freshness_7d_pct || 0).toFixed(1)}%</div><div class="kpi-note">${m.posted_last_7d ?? 0} last 7d &middot; ${m.posted_last_30d ?? 0} last 30d</div></div>
+          <div class="kpi teal"><div class="kpi-label">Unique Employers</div><div class="kpi-val">${m.unique_employers ?? 0}</div><div class="kpi-note">${(m.top_employers || [])[0] ? `Top: ${esc(m.top_employers[0].name)}` : "No data"}</div></div>
+        </div>
+
+        ${rangeHtml}
+
+        <div class="charts-row">
+          <div class="subcard"><h4>Top Requested Skills</h4>${skillsHtml}</div>
+          <div class="subcard"><h4>Company Type Distribution</h4>${segHtml}</div>
+        </div>
+
+        <div class="subcard" style="margin-bottom:16px;">
+          <h4>Campaign Recommendations</h4>
+          <div class="rec-grid">
+            <div><div class="rec-k">Suggested Title</div><div>${esc(rec.suggested_title || b.role)}</div></div>
+            <div><div class="rec-k">Salary Band</div><div>${esc(rec.salary_band || "Insufficient disclosed pay")}</div></div>
+            <div class="rec-full"><div class="rec-k">Top Skills to Lead JD With</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">${pills || "—"}</div></div>
+            <div class="rec-full"><div class="rec-k">Ad Strategy</div><div style="color:var(--muted);">${esc(rec.ad_strategy_note || "")}</div></div>
+          </div>
+        </div>
+
+        <h4 style="margin:0 0 8px;font-size:0.9rem;">Evidence-Backed Insights</h4>
+        <div tabindex="0" role="region" aria-label="Evidence-backed insights" class="table-wrapper">
+          <table class="tbl">
+            <thead><tr><th>Category</th><th>Insight</th><th>Confidence</th><th>Postings</th></tr></thead>
+            <tbody>${insRows}</tbody>
+          </table>
+        </div>
+
+        <details class="audit">
+          <summary>Run Notes, Assumptions &amp; Audit Trail</summary>
+          <ul style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px;color:var(--muted);">${audit.join("")}</ul>
+        </details>
+      `;
+
+      const matchedCnt = state.postings.filter((p) => (p.match_status || "matched") === "matched").length;
+      $("tab-postings").textContent = `Source Postings (${matchedCnt}/${state.postings.length})`;
+      $("scope-matched-btn").textContent = `Matched Only (${matchedCnt})`;
+      $("scope-all-btn").textContent = `All Fetched (${state.postings.length})`;
+      renderPostingsTable();
+      $("raw-json-pre").textContent = JSON.stringify(b, null, 2);
+      $("empty-state").classList.add("hidden");
+      $("output-card").classList.remove("hidden");
+      selectTab($("tab-brief"));
+    }
+
+    function renderPostingsTable() {
+      const q = ($("postings-filter").value || "").trim().toLowerCase();
+      const ct = $("postings-ctype-filter").value;
+      const scope = state.postingsScope || "matched";
+      const rows = state.postings.filter((p) =>
+        (scope === "all" || (p.match_status || "matched") === "matched") &&
+        (!q || `${p.title} ${p.company} ${p.location} ${p.schedule_type} ${p.filter_reason || ""}`.toLowerCase().includes(q)) &&
+        (ct === "all" || (p.company_type || "unknown") === ct)
+      );
+      if (!rows.length) {
+        $("postings-tbody").innerHTML = `<tr><td colspan="8" style="color:var(--muted);">No matching postings${scope === "matched" && state.postings.length ? ' — try switching to "All Fetched".' : "."}</td></tr>`;
+        return;
+      }
+      $("postings-tbody").innerHTML = rows.map((p) => {
+        const titleHtml = p.redirect_url
+          ? `<a href="${esc(p.redirect_url)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>`
+          : `<strong>${esc(p.title)}</strong>`;
+        const st = p.match_status || "matched";
+        const sc = Number(p.match_score || 0);
+        const scCls = sc >= 75 ? "b-ok" : (sc >= 50 ? "b-warn" : "b-bad");
+        const reasonHtml = st !== "matched" && p.filter_reason
+          ? `<div style="margin-top:3px;"><span class="badge ${st === "irrelevant" ? "b-bad" : "b-muted"}" style="font-size:0.65rem;">${esc(st)}: ${esc(p.filter_reason)}</span></div>`
+          : "";
+        let sal = "Not disclosed";
+        if (p.salary_is_predicted) sal = "Predicted";
+        else if (p.salary_min != null || p.salary_max != null) {
+          const lo = fmtMoney(p.salary_min ?? p.salary_max, p.currency), hi = fmtMoney(p.salary_max ?? p.salary_min, p.currency);
+          sal = lo === hi ? lo : `${lo}–${hi}`;
+        }
+        const ctName = p.company_type || "unknown";
+        return `
+          <tr>
+            <th>${titleHtml}${p.schedule_type ? `<div style="font-size:0.73rem;color:var(--muted);">${esc(p.schedule_type)}</div>` : ""}${reasonHtml}</th>
+            <td data-label="Score"><span class="badge ${scCls}" style="font-family:var(--mono);">${sc}%</span></td>
+            <td data-label="Company"><div class="co-cell"><span class="avatar-dot" style="background:${avatarColor(p.company)}">${esc(initials(p.company))}</span><span>${esc(p.company || "—")}</span></div></td>
+            <td data-label="Type"><span class="badge ${ctypeBadgeCls[ctName] || "b-muted"}" style="text-transform:capitalize;">${esc(ctName)}</span></td>
+            <td data-label="Exp" style="font-family:var(--mono);font-size:0.78rem;white-space:nowrap;">${esc(fmtExp(p.exp_min_years, p.exp_max_years))}</td>
+            <td data-label="Location">${esc(p.location || "—")}</td>
+            <td data-label="Salary" style="font-family:var(--mono);font-size:0.78rem;white-space:nowrap;">${esc(sal)}</td>
+            <td data-label="Posted" style="font-family:var(--mono);font-size:0.78rem;white-space:nowrap;">${esc(p.created ? p.created.slice(0, 10) : "—")}</td>
+          </tr>`;
+      }).join("");
+    }
+    document.querySelectorAll("[data-postings-scope]").forEach((btn) => btn.addEventListener("click", () => {
+      state.postingsScope = btn.dataset.postingsScope || "matched";
+      document.querySelectorAll("[data-postings-scope]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      renderPostingsTable();
+    }));
+    $("postings-filter").addEventListener("input", renderPostingsTable);
+    $("postings-ctype-filter").addEventListener("change", renderPostingsTable);
+
+    function renderHitlForm(payload) {
+      state.interruptType = payload?.type || "clarify";
+      const fields = $("hitl-fields");
+      fields.innerHTML = "";
+      if (state.interruptType === "approve_plan") {
+        $("hitl-title").textContent = "Review Search Plan";
+        $("hitl-subtitle").textContent = "Edit the search plan below before fetching live Google Jobs postings.";
+        $("resume-btn").textContent = "Approve & Fetch";
+        const plan = payload.search_plan || {};
+        fields.innerHTML = `
+          <div class="field"><label for="plan-titles">Title variants (comma-separated)</label><input id="plan-titles" type="text" value="${esc((plan.title_variants || []).join(", "))}"></div>
+          <div class="grid-2">
+            <div class="field"><label for="plan-location">Location</label><input id="plan-location" type="text" value="${esc(plan.location || "")}"></div>
+            <div class="field"><label for="plan-days">Max days old</label><input id="plan-days" type="number" min="1" max="90" value="${esc(plan.max_days_old ?? 30)}"></div>
+          </div>`;
+      } else {
+        $("hitl-title").textContent = "Clarification Needed";
+        $("hitl-subtitle").textContent = "Answer the targeted questions below to resume the market brief.";
+        $("resume-btn").textContent = "Resume Market Brief";
+        state.clarifyQuestions = payload?.questions || [];
+        fields.innerHTML = state.clarifyQuestions.map((q, i) =>
+          `<div class="field"><label for="clarify-${i}">${esc(q)}</label><input id="clarify-${i}" type="text" placeholder="Your answer (leave blank for defaults)"></div>`
+        ).join("");
+      }
+      $("empty-state").classList.add("hidden");
+      $("hitl-card").classList.remove("hidden");
+      addStep(state.interruptType === "approve_plan" ? "approve_plan" : "clarify_with_user", "Waiting for input...", "paused");
+    }
+
+    async function consumeSse(url, body) {
+      $("run-btn").disabled = true; $("resume-btn").disabled = true;
+      $("run-btn").innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>Generating brief…`;
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (!res.ok) {
+          let detail = `Request failed (${res.status})`;
+          try { const err = await res.json(); if (err.detail) detail = typeof err.detail === "string" ? err.detail : JSON.stringify(err.detail); } catch (_) {}
+          throw new Error(detail);
+        }
+        const reader = res.body.getReader(), decoder = new TextDecoder();
+        let buffer = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n"); buffer = frames.pop() || "";
+          for (const frame of frames) {
+            let evName = "message", dataStr = "";
+            for (const line of frame.split("\n")) {
+              if (line.startsWith("event:")) evName = line.slice(6).trim();
+              else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const data = JSON.parse(dataStr);
+            if (data.thread_id) {
+              state.threadId = data.thread_id;
+              $("thread-meta").textContent = `thread_id: ${data.thread_id}`;
+              $("thread-meta").classList.remove("hidden");
+            }
+            if (evName === "node_update") addStep(data.node, data.summary, "done", data.duration_ms ?? null);
+            else if (evName === "interrupt") renderHitlForm(data.payload);
+            else if (evName === "complete") {
+              $("hitl-card").classList.add("hidden");
+              state.brief = data.brief; state.briefMarkdown = data.brief_markdown || "";
+              state.postings = data.postings || []; state.totalDurationMs = data.total_duration_ms || 0;
+              state.tokenUsage = data.token_usage || {}; state.estimatedCostUsd = data.estimated_cost_usd || 0;
+              renderBrief();
+              saveRecentBrief({
+                brief: state.brief, briefMarkdown: state.briefMarkdown,
+                postings: state.postings, totalDurationMs: state.totalDurationMs,
+                tokenUsage: state.tokenUsage, estimatedCostUsd: state.estimatedCostUsd,
+              });
+            } else if (evName === "error") showError(data.message || "Run failed.");
+          }
+        }
+      } catch (err) {
+        showError(err.message || "Network error while streaming run.");
+      } finally {
+        $("run-btn").textContent = "Generate Market Brief";
+        $("resume-btn").disabled = false; validateFilters();
+      }
+    }
+
+    $("run-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validateFilters()) return;
+      clearError();
+      state.userId = $("user-id-input").value.trim() || "default";
+      state.requirePlanApproval = $("approve-plan-checkbox").checked;
+      $("steps-list").innerHTML = "";
+      resetFlowGraph();
+      $("hitl-card").classList.add("hidden");
+      $("output-card").classList.add("hidden");
+      $("telemetry-bar").classList.add("hidden");
+      $("empty-state").classList.add("hidden");
+      consumeSse("/runs", {
+        query: $("query-input").value.trim(),
+        user_id: state.userId,
+        require_plan_approval: state.requirePlanApproval,
+        filters: collectFilters(),
+      });
+    });
+
+    $("hitl-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!state.threadId) return;
+      clearError();
+      let resumeValue;
+      if (state.interruptType === "approve_plan") {
+        resumeValue = {
+          title_variants: $("plan-titles").value.split(",").map((s) => s.trim()).filter(Boolean),
+          location: $("plan-location").value.trim(),
+          max_days_old: Number($("plan-days").value) || 30,
+        };
+      } else {
+        const ans = {};
+        state.clarifyQuestions.forEach((q, i) => { ans[q] = ($("clarify-" + i)?.value || "").trim(); });
+        resumeValue = ans;
+      }
+      $("hitl-card").classList.add("hidden");
+      consumeSse(`/runs/${encodeURIComponent(state.threadId)}/resume`, {
+        resume_value: resumeValue, user_id: state.userId, require_plan_approval: state.requirePlanApproval,
+      });
+    });
+
+    function dl(name, content, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    }
+    $("download-md-btn").addEventListener("click", () => { if (state.briefMarkdown) { dl("market_brief.md", state.briefMarkdown, "text/markdown"); showToast("Downloaded market_brief.md"); } });
+    $("download-json-btn").addEventListener("click", () => { if (state.brief) { dl("market_brief.json", JSON.stringify(state.brief, null, 2), "application/json"); showToast("Downloaded market_brief.json"); } });
+    $("copy-json-btn").addEventListener("click", async () => {
+      if (!state.brief) return;
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(state.brief, null, 2));
+        showToast("Copied JSON to clipboard");
+      } catch (_) {}
+    });
+  </script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
