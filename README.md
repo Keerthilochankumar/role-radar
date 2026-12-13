@@ -26,7 +26,7 @@ A human-in-the-loop **LangGraph** agent that turns a hiring request (for example
   - `verify_brief_grounding()` clamps counts, enforces deterministic confidence tags, and prevents sparse samples (`< 5`) from being labeled `"Favourable"`.
   - `audit_prose_numbers()` flags ungrounded numbers, percentages, and leaked snake_case schema keys — triggering at most **1 auto-repair pass** when needed.
 - **Zero-Infra 6h TTL Search Cache**: Caches SerpApi query results in the existing LangGraph `Store` (`("cache", "serpapi")`), bypassed on broaden retries.
-- **Enterprise B2B CRM Web UI (`frontend/index.html`)**: Zero external CDNs, `System / Light / Dark` theme toggle, 3-lane animated SVG Live Pipeline Graph, Recent Briefs switcher (`sessionStorage`), company initials avatars, Match Score badges, and **Matched Only / All Fetched** toggle.
+- **Enterprise B2B CRM Web UI (`frontend/index.html`)**: Zero external CDNs, `System / Light / Dark` theme toggle, header **CSM Profile Switcher** with live LangGraph `Store` currency memory pill, Store-backed **Brief History tabs**, 3-lane animated SVG Live Pipeline Graph, company initials avatars, Match Score badges, and **Matched Only / All Fetched** toggle.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ flowchart TD
 | Analytics | `src/agent/metrics.py` | FX conversion, per-currency annualization, Tukey IQR, skill aliases, `top_skills` echo stripping |
 | Grounding | `src/agent/grounding.py` | Confidence tags, outlook guardrail, `audit_prose_numbers` (numbers, %, leaked keys) |
 | Graph & Nodes | `src/agent/{state,prompts,nodes,graph,render}.py` | `ScoutState`, `Context`, pure HITL nodes, 6h store cache, `Send` fan-out, Markdown renderer |
-| CLI & API | `src/cli.py`, `src/api/server.py` | Rich CLI and FastAPI SSE server (`/health`, `/`, `/runs`, `GET /runs/{id}`, `POST /runs/{id}/resume`) |
+| CLI & API | `src/cli.py`, `src/api/server.py` | Rich CLI and FastAPI SSE server (`/health`, `/`, `GET/PUT /preferences`, `GET/POST /runs`, `GET/DELETE /runs/{id}`, `POST /runs/{id}/resume`) |
 | Web UI | `frontend/index.html` | Zero-build CRM-style workspace with 3-lane SVG pipeline graph and matched/all toggle |
 
 ## Confidence Tag Thresholds

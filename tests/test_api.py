@@ -248,3 +248,88 @@ async def test_post_runs_interrupt_then_resume_and_ownership_guard() -> None:
         assert resume_events[-1][0] == "complete"
         assert resume_events[-1][1]["thread_id"] == thread_id
         assert mock_graph.resumed_values == [{"role": "Software Engineer", "location": "Austin, TX"}]
+
+
+async def test_preferences_get_put_clear_and_validation() -> None:
+    app = create_app(graph=_FakeClearGraph())
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        init = await client.get("/preferences", params={"user_id": "priya_in"})
+        assert init.status_code == 200
+        assert init.json() == {"user_id": "priya_in", "currency": None}
+
+        saved = await client.put("/preferences", json={"user_id": "priya_in", "currency": "usd"})
+        assert saved.status_code == 200
+        assert saved.json() == {"user_id": "priya_in", "currency": "USD"}
+
+        fetched = await client.get("/preferences", params={"user_id": "priya_in"})
+        assert fetched.status_code == 200
+        assert fetched.json() == {"user_id": "priya_in", "currency": "USD"}
+
+        # Isolation across profiles
+        other = await client.get("/preferences", params={"user_id": "alex_us"})
+        assert other.status_code == 200
+        assert other.json() == {"user_id": "alex_us", "currency": None}
+
+        bad = await client.put("/preferences", json={"user_id": "priya_in", "currency": "12345"})
+        assert bad.status_code == 422
+
+        cleared = await client.put("/preferences", json={"user_id": "priya_in", "currency": None})
+        assert cleared.status_code == 200
+        assert cleared.json() == {"user_id": "priya_in", "currency": None}
+
+
+async def test_run_history_list_reopen_isolation_and_delete() -> None:
+    graph = _FakeClearGraph()
+    app = create_app(graph=graph)
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        r1 = await client.post("/runs", json={"query": "Data Analyst, Bangalore", "user_id": "priya_in"})
+        assert r1.status_code == 200
+        tid_priya = _parse_sse(r1.text)[-1][1]["thread_id"]
+
+        r2 = await client.post("/runs", json={"query": "Data Analyst, Austin", "user_id": "alex_us"})
+        assert r2.status_code == 200
+        tid_alex = _parse_sse(r2.text)[-1][1]["thread_id"]
+
+        hist_priya = await client.get("/runs", params={"user_id": "priya_in"})
+        assert hist_priya.status_code == 200
+        priya_ids = [item["thread_id"] for item in hist_priya.json()["runs"]]
+        assert priya_ids == [tid_priya]
+        assert tid_alex not in priya_ids
+
+        # Clear checkpointer state to prove GET /runs/{tid} falls back to persistent Store history
+        graph.states.clear()
+        reopened = await client.get(f"/runs/{tid_priya}", params={"user_id": "priya_in"})
+        assert reopened.status_code == 200
+        assert reopened.json()["status"] == "complete"
+        assert reopened.json()["brief"]["role"] == "Data Analyst"
+
+        # Cross-profile delete blocked with 403
+        bad_del = await client.delete(f"/runs/{tid_priya}", params={"user_id": "alex_us"})
+        assert bad_del.status_code == 403
+
+        ok_del = await client.delete(f"/runs/{tid_priya}", params={"user_id": "priya_in"})
+        assert ok_del.status_code == 200
+        assert ok_del.json() == {"deleted": True, "thread_id": tid_priya}
+
+        after = await client.get("/runs", params={"user_id": "priya_in"})
+        assert after.status_code == 200
+        assert after.json()["runs"] == []
+
+
+async def test_json_file_store_adelete_persists_to_disk(tmp_path: Any) -> None:
+    from src.persistence import JsonFileStore
+
+    store_file = tmp_path / "prefs.json"
+    store = JsonFileStore(store_file)
+    await store.aput(("priya_in", "preferences"), "currency", {"currency": "GBP"})
+    await store.adelete(("priya_in", "preferences"), "currency")
+    await store.adelete(("priya_in", "preferences"), "nonexistent")  # idempotent
+
+    reloaded = JsonFileStore(store_file)
+    assert await reloaded.aget(("priya_in", "preferences"), "currency") is None

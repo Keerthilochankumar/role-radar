@@ -227,7 +227,144 @@
     }
     .brand-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
     .brand-sub { font-size: 0.74rem; color: var(--muted); }
-    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* CSM Profile Switcher & Store Memory Popover */
+    .profile-wrap { position: relative; }
+    .profile-trigger {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem; font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+    }
+    .profile-trigger:hover, .profile-trigger[aria-expanded="true"] {
+      border-color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+    .profile-trigger .avatar-dot { width: 22px; height: 22px; border-radius: 999px; font-size: 0.64rem; }
+    .profile-cur-pill {
+      display: inline-flex; align-items: center;
+      padding: 1px 6px; border-radius: 999px;
+      background: var(--teal-bg); color: var(--teal);
+      border: 1px solid color-mix(in srgb, var(--teal) 28%, transparent);
+      font-family: var(--mono); font-size: 0.66rem; font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .profile-chev { font-size: 0.68rem; color: var(--muted); transition: transform 0.15s var(--ease); }
+    .profile-trigger[aria-expanded="true"] .profile-chev { transform: rotate(180deg); }
+
+    .profile-menu {
+      position: absolute; right: 0; top: calc(100% + 8px); z-index: 50;
+      width: 300px; max-width: calc(100vw - 24px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.28);
+      padding: 12px;
+      display: grid; gap: 10px;
+      animation: fadeSlideUp 0.16s var(--ease) both;
+    }
+    .profile-menu-head { display: grid; gap: 2px; padding: 0 2px; }
+    .profile-menu-title { font-size: 0.78rem; font-weight: 700; color: var(--ink); }
+    .profile-menu-sub { font-size: 0.7rem; color: var(--muted); line-height: 1.35; }
+    .profile-list { display: grid; gap: 4px; max-height: 180px; overflow-y: auto; }
+    .profile-option {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      color: var(--ink); font-family: inherit;
+      padding: 7px 8px; border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: left;
+      transition: background-color 0.12s var(--ease), border-color 0.12s var(--ease);
+    }
+    .profile-option:hover { background: var(--surface2); }
+    .profile-option.active { background: var(--indigo-bg); border-color: color-mix(in srgb, var(--indigo) 32%, transparent); }
+    .profile-option-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .profile-option-name { font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-option-id { font-size: 0.68rem; color: var(--muted); font-family: var(--mono); }
+    .profile-check { color: var(--indigo); font-size: 0.85rem; font-weight: 800; }
+
+    .profile-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+    .profile-add-row input { padding: 6px 9px; font-size: 0.78rem; }
+    .profile-add-row button { padding: 6px 10px; font-size: 0.75rem; }
+
+    .mem-card {
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      border-radius: var(--r-sm);
+      padding: 10px;
+      display: grid; gap: 7px;
+    }
+    .mem-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mem-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .mem-val { font-size: 0.72rem; font-weight: 700; color: var(--teal); font-family: var(--mono); }
+    .mem-val.empty { color: var(--muted); font-weight: 600; }
+    .mem-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+    .mem-controls select { padding: 6px 8px; font-size: 0.78rem; }
+
+    /* Horizontal Store-Backed History Tab Bar */
+    .history-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 6px 8px;
+      min-width: 0;
+    }
+    .history-tabs {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; flex: 1; min-width: 0;
+      scrollbar-width: thin;
+      padding-bottom: 1px;
+    }
+    .hist-tab {
+      flex: 0 0 auto; max-width: 240px;
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid transparent;
+      background: var(--surface2);
+      color: var(--muted);
+      border-radius: var(--r-sm);
+      padding: 6px 8px 6px 10px;
+      font-family: inherit;
+      font-size: 0.77rem; font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
+    }
+    .hist-tab:hover { color: var(--ink); border-color: var(--line); }
+    .hist-tab.active {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border-color: color-mix(in srgb, var(--indigo) 38%, transparent);
+    }
+    .hist-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+    .hist-dot.ok { background: var(--ok); }
+    .hist-dot.warn { background: var(--warn); }
+    .hist-dot.bad { background: var(--bad); }
+    .hist-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 175px; }
+    .hist-del {
+      display: inline-grid; place-items: center;
+      width: 16px; height: 16px; border-radius: 4px;
+      color: var(--muted); font-size: 0.85rem; line-height: 1;
+      transition: background-color 0.12s, color 0.12s;
+    }
+    .hist-del:hover { background: var(--bad-bg); color: var(--bad); }
+    .hist-new-btn {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 11px; border-radius: var(--r-sm);
+      border: 1px dashed var(--line);
+      background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .hist-new-btn:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-bg); }
 
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -371,12 +508,12 @@
     .btn:active:not(:disabled) { transform: scale(0.99); }
     .btn-primary {
       width: 100%;
-      background: linear-gradient(135deg, #6e56cf, #5b45b8);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
       padding: 11px 16px;
-      box-shadow: 0 6px 18px -6px rgba(110, 86, 207, 0.6);
+      box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.45);
     }
-    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #7c66dc, #6e56cf); }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
     .btn-ghost {
       background: var(--surface); border-color: var(--line); color: var(--ink);
@@ -766,6 +903,44 @@
       </div>
       <div class="topbar-right">
         <span id="db-pill" class="status-pill hidden"><span class="status-dot"></span><span id="db-pill-text">ready</span></span>
+        <div class="profile-wrap" id="profile-wrap">
+          <button type="button" id="profile-trigger" class="profile-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile-menu">
+            <span id="profile-avatar" class="avatar-dot" style="background:#2563eb">DF</span>
+            <span id="profile-label">Default</span>
+            <span id="profile-currency-pill" class="profile-cur-pill hidden" title="Remembered currency in LangGraph Store"></span>
+            <span class="profile-chev" aria-hidden="true">&#9662;</span>
+          </button>
+          <div id="profile-menu" class="profile-menu hidden" role="dialog" aria-label="CSM profile and memory settings">
+            <div class="profile-menu-head">
+              <div class="profile-menu-title">CSM Workspace Profile</div>
+              <div class="profile-menu-sub">No login needed &mdash; LangGraph Store isolates currency memory &amp; brief history per profile.</div>
+            </div>
+            <div id="profile-list" class="profile-list" role="listbox" aria-label="Saved CSM profiles"></div>
+            <form id="profile-add-form" class="profile-add-row">
+              <input id="profile-add-input" type="text" maxlength="32" placeholder="Add profile (e.g. sarah_uk)" aria-label="New CSM profile name">
+              <button type="submit" class="btn btn-ghost">Switch</button>
+            </form>
+            <div class="mem-card">
+              <div class="mem-head">
+                <span class="mem-title">Store Currency Memory</span>
+                <span id="mem-currency-status" class="mem-val empty">Auto</span>
+              </div>
+              <div class="mem-controls">
+                <select id="mem-currency-select" aria-label="Saved preferred currency">
+                  <option value="">Auto (country default)</option>
+                  <option value="USD">USD &mdash; US Dollar</option>
+                  <option value="INR">INR &mdash; Indian Rupee</option>
+                  <option value="GBP">GBP &mdash; British Pound</option>
+                  <option value="EUR">EUR &mdash; Euro</option>
+                  <option value="CAD">CAD &mdash; Canadian Dollar</option>
+                  <option value="AUD">AUD &mdash; Australian Dollar</option>
+                  <option value="SGD">SGD &mdash; Singapore Dollar</option>
+                </select>
+                <button type="button" id="mem-currency-clear" class="btn btn-ghost hidden">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="theme-seg" role="group" aria-label="Color theme">
           <button type="button" data-theme-btn="system" aria-pressed="true">System</button>
           <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
@@ -792,11 +967,6 @@
             <button type="button" class="chip" data-example="Engineer, Texas">Engineer, Texas (HITL)</button>
             <button type="button" class="chip" data-example="Senior Python Backend Engineer, Austin, TX">Senior Python, Austin</button>
             <button type="button" class="chip" data-example="COBOL Mainframe Architect, Boise, Idaho">Niche (Boise)</button>
-          </div>
-
-          <div class="field">
-            <label for="user-id-input">User ID (remembers currency preference)</label>
-            <input id="user-id-input" type="text" value="default" maxlength="64">
           </div>
 
           <details id="filters-drawer" class="drawer">
@@ -926,17 +1096,16 @@
         </form>
       </section>
 
-      <section id="recent-runs-panel" class="panel hidden" aria-label="Recent market briefs">
-        <h2 class="panel-title">
-          <span>Recent Briefs</span>
-          <span id="recent-count" class="badge b-indigo">0</span>
-        </h2>
-        <div id="recent-list" class="recent-list"></div>
-      </section>
     </aside>
 
     <!-- Right Main Stage -->
     <section class="stage">
+      <!-- Persistent Store-Backed Brief History Tab Bar -->
+      <nav id="history-bar" class="history-bar hidden" aria-label="Saved brief history">
+        <div id="history-tabs" class="history-tabs" role="tablist" aria-label="Profile briefs"></div>
+        <button type="button" id="history-new-btn" class="hist-new-btn" title="Start a new brief">+ New</button>
+      </nav>
+
       <!-- Horizontal Visual Node-Graph Live Pipeline -->
       <section id="progress-card" class="panel flow-panel hidden" aria-label="Live pipeline graph">
         <h2 class="panel-title" style="margin-bottom:8px;">
@@ -1059,10 +1228,11 @@
 
   <script>
     const state = {
-      threadId: null, userId: "default", requirePlanApproval: false,
+      threadId: null, userId: "default", savedCurrency: null, requirePlanApproval: false,
       interruptType: null, clarifyQuestions: [],
       brief: null, briefMarkdown: "", postings: [], postingsScope: "matched",
       totalDurationMs: 0, tokenUsage: {}, estimatedCostUsd: 0,
+      history: [], runCache: {},
     };
     const $ = (id) => document.getElementById(id);
 
@@ -1284,40 +1454,257 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
     }
-    const RECENT_KEY = "tms-recent-briefs-v1";
-    function loadRecentBriefs() {
-      try { const r = JSON.parse(sessionStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(r) ? r : []; }
-      catch (_) { return []; }
+    // CSM Profile Switcher + Store Currency Memory + Store-Backed History Tabs
+    const ACTIVE_PROFILE_KEY = "tms-active-profile-v1";
+    const CUSTOM_PROFILES_KEY = "tms-csm-profiles-v1";
+    const PRESET_PROFILES = [
+      { id: "default", name: "Default", team: "Workspace" },
+      { id: "priya_in", name: "Priya", team: "India Team" },
+      { id: "alex_us", name: "Alex", team: "US Team" },
+    ];
+    function sanitizeProfileId(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 32);
     }
-    function saveRecentBrief(entry) {
-      const list = loadRecentBriefs().filter((x) => `${x.brief.role}|${x.brief.location}` !== `${entry.brief.role}|${entry.brief.location}`);
-      list.unshift(entry);
-      const trimmed = list.slice(0, 5);
-      try { sessionStorage.setItem(RECENT_KEY, JSON.stringify(trimmed)); } catch (_) {}
-      renderRecentBriefs(trimmed);
+    function loadProfiles() {
+      let custom = [];
+      try { const r = JSON.parse(localStorage.getItem(CUSTOM_PROFILES_KEY) || "[]"); if (Array.isArray(r)) custom = r; } catch (_) {}
+      const seen = new Set(PRESET_PROFILES.map((p) => p.id));
+      const merged = [...PRESET_PROFILES];
+      for (const c of custom) {
+        if (c && c.id && !seen.has(c.id)) { seen.add(c.id); merged.push({ id: c.id, name: c.name || c.id, team: c.team || "Custom" }); }
+      }
+      return merged;
     }
-    function renderRecentBriefs(list = loadRecentBriefs()) {
-      if (!list.length) { $("recent-runs-panel").classList.add("hidden"); return; }
-      $("recent-count").textContent = String(list.length);
-      $("recent-list").innerHTML = list.map((item, idx) => `
-        <button type="button" class="recent-item" data-recent-idx="${idx}">
-          <span style="min-width:0;display:grid;">
-            <span class="recent-item-title">${esc(item.brief.role)}</span>
-            <span class="recent-item-meta">${esc(item.brief.location || "Any")} &middot; ${item.brief.metrics?.relevant_postings ?? 0} jobs</span>
+    function saveCustomProfile(id, label) {
+      let custom = [];
+      try { const r = JSON.parse(localStorage.getItem(CUSTOM_PROFILES_KEY) || "[]"); if (Array.isArray(r)) custom = r; } catch (_) {}
+      if (!PRESET_PROFILES.some((p) => p.id === id) && !custom.some((p) => p && p.id === id)) {
+        custom.push({ id, name: label || id, team: "Custom" });
+        try { localStorage.setItem(CUSTOM_PROFILES_KEY, JSON.stringify(custom.slice(0, 12))); } catch (_) {}
+      }
+    }
+    function getProfileObj(id) {
+      return loadProfiles().find((p) => p.id === id) || { id, name: id, team: "Custom" };
+    }
+    function renderProfileUi() {
+      const profiles = loadProfiles();
+      const active = getProfileObj(state.userId);
+      $("profile-avatar").textContent = initials(active.name);
+      $("profile-avatar").style.background = avatarColor(active.id);
+      $("profile-label").textContent = active.name;
+      const curPill = $("profile-currency-pill");
+      if (state.savedCurrency) {
+        curPill.textContent = state.savedCurrency;
+        curPill.classList.remove("hidden");
+        $("mem-currency-status").textContent = `Saved: ${state.savedCurrency}`;
+        $("mem-currency-status").classList.remove("empty");
+        $("mem-currency-select").value = state.savedCurrency;
+        $("mem-currency-clear").classList.remove("hidden");
+      } else {
+        curPill.classList.add("hidden");
+        $("mem-currency-status").textContent = "Auto";
+        $("mem-currency-status").classList.add("empty");
+        $("mem-currency-select").value = "";
+        $("mem-currency-clear").classList.add("hidden");
+      }
+      $("profile-list").innerHTML = profiles.map((p) => {
+        const isAct = p.id === state.userId;
+        return `<button type="button" class="profile-option ${isAct ? "active" : ""}" role="option" aria-selected="${isAct}" data-profile-id="${esc(p.id)}">
+          <span class="profile-option-left">
+            <span class="avatar-dot" style="background:${avatarColor(p.id)};border-radius:999px;">${esc(initials(p.name))}</span>
+            <span style="min-width:0;display:grid;">
+              <span class="profile-option-name">${esc(p.name)} &middot; ${esc(p.team)}</span>
+              <span class="profile-option-id">${esc(p.id)}</span>
+            </span>
           </span>
-          <span class="badge ${confBadge(item.brief.hiring_outlook?.label)}" style="font-size:0.65rem;">${esc(item.brief.hiring_outlook?.label || "—")}</span>
-        </button>`).join("");
-      $("recent-list").querySelectorAll("[data-recent-idx]").forEach((btn) => btn.addEventListener("click", () => {
-        const entry = list[Number(btn.dataset.recentIdx)];
-        if (!entry) return;
-        state.brief = entry.brief; state.briefMarkdown = entry.briefMarkdown || "";
-        state.postings = entry.postings || []; state.totalDurationMs = entry.totalDurationMs || 0;
-        state.tokenUsage = entry.tokenUsage || {}; state.estimatedCostUsd = entry.estimatedCostUsd || 0;
-        renderBrief();
-        showToast(`Loaded brief: ${entry.brief.role}`);
-      }));
-      $("recent-runs-panel").classList.remove("hidden");
+          ${isAct ? `<span class="profile-check" aria-hidden="true">&#10003;</span>` : ""}
+        </button>`;
+      }).join("");
+      $("profile-list").querySelectorAll("[data-profile-id]").forEach((btn) =>
+        btn.addEventListener("click", () => switchProfile(btn.dataset.profileId || "default"))
+      );
     }
+    function setProfileMenuOpen(open) {
+      $("profile-menu").classList.toggle("hidden", !open);
+      $("profile-trigger").setAttribute("aria-expanded", String(open));
+    }
+    $("profile-trigger").addEventListener("click", (e) => {
+      e.stopPropagation();
+      setProfileMenuOpen($("profile-menu").classList.contains("hidden"));
+    });
+    document.addEventListener("click", (e) => {
+      if (!$("profile-wrap").contains(e.target)) setProfileMenuOpen(false);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setProfileMenuOpen(false); });
+    $("profile-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = $("profile-add-input").value.trim();
+      const id = sanitizeProfileId(raw);
+      if (!id) return;
+      saveCustomProfile(id, raw);
+      $("profile-add-input").value = "";
+      switchProfile(id);
+    });
+    async function loadProfilePreferences() {
+      try {
+        const res = await fetch(`/preferences?user_id=${encodeURIComponent(state.userId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          state.savedCurrency = data.currency || null;
+        }
+      } catch (_) {}
+      renderProfileUi();
+    }
+    async function updateProfileCurrency(cur) {
+      try {
+        const res = await fetch("/preferences", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: state.userId, currency: cur || null }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.savedCurrency = data.currency || null;
+        renderProfileUi();
+        showToast(state.savedCurrency ? `Saved ${state.savedCurrency} memory for ${getProfileObj(state.userId).name}` : "Cleared saved currency memory");
+      } catch (_) {
+        showToast("Could not update currency memory");
+      }
+    }
+    $("mem-currency-select").addEventListener("change", (e) => updateProfileCurrency(e.target.value));
+    $("mem-currency-clear").addEventListener("click", () => updateProfileCurrency(null));
+
+    function resetStageToNew() {
+      state.threadId = null;
+      state.brief = null;
+      state.briefMarkdown = "";
+      state.postings = [];
+      state.totalDurationMs = 0;
+      state.tokenUsage = {};
+      state.estimatedCostUsd = 0;
+      $("hitl-card").classList.add("hidden");
+      $("progress-card").classList.add("hidden");
+      $("output-card").classList.add("hidden");
+      $("telemetry-bar").classList.add("hidden");
+      $("thread-meta").classList.add("hidden");
+      $("empty-state").classList.remove("hidden");
+      renderHistoryTabs();
+      $("query-input").focus();
+    }
+    $("history-new-btn").addEventListener("click", resetStageToNew);
+
+    function outlookDotCls(label) {
+      const k = String(label || "").toLowerCase();
+      return k === "favourable" ? "ok" : (k === "competitive" ? "warn" : "bad");
+    }
+    function renderHistoryTabs() {
+      const list = state.history || [];
+      if (!list.length && !state.brief) {
+        $("history-bar").classList.add("hidden");
+        return;
+      }
+      $("history-tabs").innerHTML = list.map((item) => {
+        const isAct = item.thread_id === state.threadId;
+        const shortLoc = item.location ? ` · ${item.location.split(",")[0]}` : "";
+        return `<div class="hist-tab ${isAct ? "active" : ""}" role="tab" tabindex="0" aria-selected="${isAct}" data-hist-id="${esc(item.thread_id)}" title="${esc(item.role)}${item.location ? ` — ${esc(item.location)}` : ""} (${item.relevant_postings || 0} jobs)">
+          <span class="hist-dot ${outlookDotCls(item.outlook)}" aria-hidden="true"></span>
+          <span class="hist-label">${esc(item.role)}${esc(shortLoc)}</span>
+          <span class="hist-del" role="button" tabindex="0" aria-label="Delete ${esc(item.role)}" data-hist-del="${esc(item.thread_id)}">&times;</span>
+        </div>`;
+      }).join("");
+      $("history-tabs").querySelectorAll("[data-hist-id]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (e.target.closest("[data-hist-del]")) return;
+          openHistoryRun(el.dataset.histId);
+        });
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openHistoryRun(el.dataset.histId); }
+        });
+      });
+      $("history-tabs").querySelectorAll("[data-hist-del]").forEach((btn) => {
+        const onDel = (e) => { e.stopPropagation(); deleteHistoryRun(btn.dataset.histDel); };
+        btn.addEventListener("click", onDel);
+        btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onDel(e); } });
+      });
+      $("history-bar").classList.remove("hidden");
+    }
+    async function loadProfileHistory(highlightThreadId = null) {
+      if (highlightThreadId) state.threadId = highlightThreadId;
+      try {
+        const res = await fetch(`/runs?user_id=${encodeURIComponent(state.userId)}&limit=15`);
+        if (res.ok) {
+          const data = await res.json();
+          state.history = Array.isArray(data.runs) ? data.runs : [];
+        }
+      } catch (_) {}
+      renderHistoryTabs();
+    }
+    function applyLoadedRun(data) {
+      state.threadId = data.thread_id;
+      state.brief = data.brief;
+      state.briefMarkdown = data.brief_markdown || "";
+      state.postings = data.postings || [];
+      state.totalDurationMs = Number(data.total_duration_ms || 0);
+      state.tokenUsage = data.token_usage || {};
+      state.estimatedCostUsd = Number(data.estimated_cost_usd || 0);
+      $("thread-meta").textContent = `thread_id: ${data.thread_id}`;
+      $("thread-meta").classList.remove("hidden");
+      $("progress-card").classList.add("hidden");
+      $("hitl-card").classList.add("hidden");
+      renderBrief();
+      renderHistoryTabs();
+    }
+    async function openHistoryRun(threadId) {
+      if (!threadId) return;
+      clearError();
+      const cached = state.runCache[threadId];
+      if (cached) { applyLoadedRun(cached); return; }
+      try {
+        const res = await fetch(`/runs/${encodeURIComponent(threadId)}?user_id=${encodeURIComponent(state.userId)}`);
+        if (!res.ok) throw new Error(`Could not load brief (${res.status})`);
+        const data = await res.json();
+        if (!data.brief) { showToast("This run has no completed brief yet."); return; }
+        state.runCache[threadId] = data;
+        applyLoadedRun(data);
+        showToast(`Loaded: ${data.brief.role}`);
+      } catch (err) {
+        showError(err.message || "Failed to load saved brief.");
+      }
+    }
+    async function deleteHistoryRun(threadId) {
+      if (!threadId) return;
+      try {
+        const res = await fetch(`/runs/${encodeURIComponent(threadId)}?user_id=${encodeURIComponent(state.userId)}`, { method: "DELETE" });
+        if (!res.ok) throw new Error(`Delete failed (${res.status})`);
+        delete state.runCache[threadId];
+        state.history = state.history.filter((x) => x.thread_id !== threadId);
+        if (state.threadId === threadId) resetStageToNew();
+        else renderHistoryTabs();
+        showToast("Removed brief from history");
+      } catch (_) {
+        showToast("Could not delete brief");
+      }
+    }
+    async function switchProfile(nextId) {
+      const cleaned = sanitizeProfileId(nextId) || "default";
+      state.userId = cleaned;
+      state.runCache = {};
+      state.history = [];
+      state.savedCurrency = null;
+      try { localStorage.setItem(ACTIVE_PROFILE_KEY, cleaned); } catch (_) {}
+      setProfileMenuOpen(false);
+      resetStageToNew();
+      renderProfileUi();
+      await Promise.all([loadProfilePreferences(), loadProfileHistory()]);
+      showToast(`Switched to ${getProfileObj(cleaned).name}`);
+    }
+    try {
+      const savedPid = sanitizeProfileId(localStorage.getItem(ACTIVE_PROFILE_KEY));
+      if (savedPid) state.userId = savedPid;
+    } catch (_) {}
+    renderProfileUi();
+    loadProfilePreferences();
+    loadProfileHistory();
     renderRecentBriefs();
     const ctypeBadgeCls = { product: "b-indigo", service: "b-teal", startup: "b-ok", enterprise: "b-indigo", staffing: "b-warn", unknown: "b-muted" };
 
@@ -1758,12 +2145,18 @@
               state.brief = data.brief; state.briefMarkdown = data.brief_markdown || "";
               state.postings = data.postings || []; state.totalDurationMs = data.total_duration_ms || 0;
               state.tokenUsage = data.token_usage || {}; state.estimatedCostUsd = data.estimated_cost_usd || 0;
+              state.runCache[state.threadId] = {
+                thread_id: state.threadId,
+                brief: state.brief,
+                brief_markdown: state.briefMarkdown,
+                postings: state.postings,
+                total_duration_ms: state.totalDurationMs,
+                token_usage: state.tokenUsage,
+                estimated_cost_usd: state.estimatedCostUsd,
+              };
               renderBrief();
-              saveRecentBrief({
-                brief: state.brief, briefMarkdown: state.briefMarkdown,
-                postings: state.postings, totalDurationMs: state.totalDurationMs,
-                tokenUsage: state.tokenUsage, estimatedCostUsd: state.estimatedCostUsd,
-              });
+              loadProfilePreferences();
+              loadProfileHistory(state.threadId);
             } else if (evName === "error") showError(data.message || "Run failed.");
           }
         }
@@ -1779,7 +2172,6 @@
       e.preventDefault();
       if (!validateFilters()) return;
       clearError();
-      state.userId = $("user-id-input").value.trim() || "default";
       state.requirePlanApproval = $("approve-plan-checkbox").checked;
       $("steps-list").innerHTML = "";
       resetFlowGraph();

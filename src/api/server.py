@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -18,6 +20,7 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from src.agent.graph import create_graph
+from src.agent.node_helpers import store_get, store_put
 from src.agent.state import Context
 from src.config import get_settings
 from src.persistence import configure_windows_event_loop_for_postgres, open_persistence
@@ -51,6 +54,99 @@ class ResumeRequest(BaseModel):
     resume_value: Any
     user_id: str = Field(default="default", min_length=1, max_length=64)
     require_plan_approval: bool = False
+
+
+class PreferencesUpdate(BaseModel):
+    """Request payload for updating or clearing a CSM profile's remembered currency."""
+
+    user_id: str = Field(default="default", min_length=1, max_length=64)
+    currency: str | None = Field(default=None, max_length=8)
+
+
+_CURRENCY_CODE_RE = re.compile(r"^[A-Za-z]{3}$")
+
+
+async def _store_delete(store: Any, namespace: tuple[str, ...], key: str) -> None:
+    if store is None:
+        return
+    try:
+        await store.adelete(namespace, key)
+    except AttributeError:
+        store.delete(namespace, key)
+    except Exception:  # noqa: BLE001 — best-effort store cleanup
+        return
+
+
+async def _store_list_namespace(store: Any, namespace: tuple[str, ...], limit: int = 50) -> list[Any]:
+    if store is None:
+        return []
+    try:
+        items = await store.asearch(namespace, limit=limit)
+    except AttributeError:
+        items = store.search(namespace, limit=limit)
+    except Exception:  # noqa: BLE001 — history listing must not break API
+        return []
+    return list(items or [])
+
+
+async def _read_user_currency(store: Any, user_id: str) -> str | None:
+    raw = await store_get(store, (user_id, "preferences"), "currency")
+    val = (
+        str(raw.get("currency") or "").strip().upper()
+        if isinstance(raw, dict)
+        else str(raw or "").strip().upper()
+    )
+    return val if _CURRENCY_CODE_RE.match(val) else None
+
+
+async def _save_run_history(
+    store: Any,
+    user_id: str,
+    thread_id: str,
+    record: dict[str, Any],
+) -> None:
+    if store is None or record.get("brief") is None:
+        return
+    payload = {**record, "saved_at": datetime.now(UTC).isoformat()}
+    await store_put(store, (user_id, "history"), thread_id, payload)
+
+
+def _summarize_history_entry(key: str, value: Any) -> dict[str, Any] | None:
+    if not isinstance(value, dict):
+        return None
+    brief = value.get("brief")
+    if not isinstance(brief, dict):
+        return None
+    metrics = brief.get("metrics") or {}
+    comp = metrics.get("compensation") or {}
+    outlook = brief.get("hiring_outlook") or {}
+    return {
+        "thread_id": str(value.get("thread_id") or key),
+        "role": str(brief.get("role") or "Untitled Role"),
+        "location": str(brief.get("location") or ""),
+        "country_code": str(brief.get("country_code") or ""),
+        "outlook": str(outlook.get("label") or "Competitive"),
+        "relevant_postings": int(metrics.get("relevant_postings") or 0),
+        "currency": str(comp.get("currency") or "USD"),
+        "median_salary": comp.get("median"),
+        "generated_at": str(brief.get("generated_at") or ""),
+        "saved_at": str(value.get("saved_at") or brief.get("generated_at") or ""),
+        "total_duration_ms": float(value.get("total_duration_ms") or 0.0),
+        "estimated_cost_usd": float(value.get("estimated_cost_usd") or 0.0),
+    }
+
+
+async def _list_run_history(store: Any, user_id: str, limit: int = 15) -> list[dict[str, Any]]:
+    items = await _store_list_namespace(store, (user_id, "history"), limit=50)
+    summaries: list[dict[str, Any]] = []
+    for item in items:
+        key = str(getattr(item, "key", "") or "")
+        value = getattr(item, "value", item)
+        summary = _summarize_history_entry(key, value)
+        if summary is not None:
+            summaries.append(summary)
+    summaries.sort(key=lambda r: r["saved_at"], reverse=True)
+    return summaries[:limit]
 
 
 def _sse_event(event: str, data: dict[str, Any]) -> str:
@@ -194,6 +290,7 @@ async def _stream_graph_run(
     thread_id: str,
     user_id: str,
     require_plan_approval: bool,
+    store: Any = None,
 ) -> AsyncIterator[str]:
     """Stream LangGraph node updates, interrupts, and final brief over SSE."""
     settings = get_settings()
@@ -264,19 +361,37 @@ async def _stream_graph_run(
             )
             token_usage = values.get("token_usage") or {}
             estimated_cost_usd = _extract_estimated_cost(brief_raw)
+            brief_json = _to_jsonable(brief_raw)
+            brief_markdown = values.get("brief_markdown") or ""
+            postings_summary = _summarize_postings(values.get("raw_postings"))
+
+            await _save_run_history(
+                store,
+                user_id,
+                thread_id,
+                {
+                    "thread_id": thread_id,
+                    "brief": brief_json,
+                    "brief_markdown": brief_markdown,
+                    "token_usage": token_usage,
+                    "total_duration_ms": total_duration_ms,
+                    "estimated_cost_usd": estimated_cost_usd,
+                    "postings": postings_summary,
+                },
+            )
 
             yield _sse_event(
                 "complete",
                 {
                     "thread_id": thread_id,
-                    "brief": _to_jsonable(brief_raw),
-                    "brief_markdown": values.get("brief_markdown") or "",
+                    "brief": brief_json,
+                    "brief_markdown": brief_markdown,
                     "run_notes": values.get("run_notes") or [],
                     "node_latencies_ms": node_latencies,
                     "total_duration_ms": total_duration_ms,
                     "token_usage": token_usage,
                     "estimated_cost_usd": estimated_cost_usd,
-                    "postings": _summarize_postings(values.get("raw_postings")),
+                    "postings": postings_summary,
                 },
             )
     except Exception:
@@ -303,7 +418,7 @@ def create_app(
         if graph is not None:
             app.state.graph = graph
             app.state.checkpointer = checkpointer
-            app.state.store = store
+            app.state.store = store if store is not None else InMemoryStore()
             app.state.persistence_backend = "injected"
             yield
             return
@@ -354,6 +469,34 @@ def create_app(
     async def index() -> FileResponse:
         return FileResponse(FRONTEND_PATH)
 
+    @app.get("/preferences")
+    async def get_preferences(user_id: str = "default") -> dict[str, Any]:
+        uid = user_id.strip() or "default"
+        currency = await _read_user_currency(app.state.store, uid)
+        return {"user_id": uid, "currency": currency}
+
+    @app.put("/preferences")
+    async def update_preferences(payload: PreferencesUpdate) -> dict[str, Any]:
+        uid = payload.user_id.strip() or "default"
+        raw_cur = (payload.currency or "").strip().upper()
+        if not raw_cur:
+            await _store_delete(app.state.store, (uid, "preferences"), "currency")
+            return {"user_id": uid, "currency": None}
+        if not _CURRENCY_CODE_RE.match(raw_cur):
+            raise HTTPException(
+                status_code=422,
+                detail="Currency must be a 3-letter ISO code (e.g. USD, INR, GBP).",
+            )
+        await store_put(app.state.store, (uid, "preferences"), "currency", {"currency": raw_cur})
+        return {"user_id": uid, "currency": raw_cur}
+
+    @app.get("/runs")
+    async def list_runs(user_id: str = "default", limit: int = 15) -> dict[str, Any]:
+        uid = user_id.strip() or "default"
+        capped = max(1, min(int(limit), 50))
+        runs = await _list_run_history(app.state.store, uid, limit=capped)
+        return {"user_id": uid, "runs": runs}
+
     @app.post("/runs")
     async def start_run(payload: RunRequest, request: Request) -> StreamingResponse:
         user_id = payload.user_id.strip() or "default"
@@ -366,6 +509,7 @@ def create_app(
                 thread_id=thread_id,
                 user_id=user_id,
                 require_plan_approval=payload.require_plan_approval,
+                store=app.state.store,
             ),
             media_type="text/event-stream",
             headers=SSE_HEADERS,
@@ -381,6 +525,20 @@ def create_app(
         next_nodes = getattr(snapshot, "next", None)
 
         if not values and not next_nodes:
+            owner_uid = thread_id.split(":", 1)[0] if ":" in thread_id else (user_id or "default")
+            saved = await store_get(app.state.store, (owner_uid, "history"), thread_id)
+            if isinstance(saved, dict) and saved.get("brief") is not None:
+                return {
+                    "thread_id": thread_id,
+                    "status": "complete",
+                    "node_latencies_ms": {},
+                    "token_usage": saved.get("token_usage") or {},
+                    "total_duration_ms": float(saved.get("total_duration_ms") or 0.0),
+                    "estimated_cost_usd": float(saved.get("estimated_cost_usd") or 0.0),
+                    "brief": saved.get("brief"),
+                    "brief_markdown": saved.get("brief_markdown") or "",
+                    "postings": saved.get("postings") or [],
+                }
             raise HTTPException(status_code=404, detail="Run not found.")
 
         if _snapshot_has_interrupt(snapshot):
@@ -390,15 +548,29 @@ def create_app(
         else:
             status = "running"
 
+        node_latencies = values.get("node_latencies_ms") or {}
         return {
             "thread_id": thread_id,
             "status": status,
-            "node_latencies_ms": values.get("node_latencies_ms") or {},
+            "node_latencies_ms": node_latencies,
+            "total_duration_ms": round(
+                sum(float(v) for v in node_latencies.values() if isinstance(v, (int, float))),
+                2,
+            ),
             "token_usage": values.get("token_usage") or {},
+            "estimated_cost_usd": _extract_estimated_cost(values.get("brief")),
             "brief": _to_jsonable(values.get("brief")),
             "brief_markdown": values.get("brief_markdown") or "",
             "postings": _summarize_postings(values.get("raw_postings")),
         }
+
+    @app.delete("/runs/{thread_id}")
+    async def delete_run(thread_id: str, user_id: str = "default") -> dict[str, Any]:
+        uid = user_id.strip() or "default"
+        if not thread_id.startswith(f"{uid}:"):
+            raise HTTPException(status_code=403, detail="Thread does not belong to user.")
+        await _store_delete(app.state.store, (uid, "history"), thread_id)
+        return {"deleted": True, "thread_id": thread_id}
 
     @app.post("/runs/{thread_id}/resume")
     async def resume_run(
@@ -423,6 +595,7 @@ def create_app(
                 thread_id=thread_id,
                 user_id=user_id,
                 require_plan_approval=payload.require_plan_approval,
+                store=app.state.store,
             ),
             media_type="text/event-stream",
             headers=SSE_HEADERS,

@@ -6,7 +6,7 @@ import asyncio
 import json
 import sys
 from collections.abc import AsyncIterator, Mapping
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -79,6 +79,16 @@ class JsonFileStore(InMemoryStore):
         ttl: Any = None,
     ) -> None:
         super().put(namespace, key, value, index=index, ttl=ttl)
+        self._persist()
+
+    def delete(self, namespace: tuple[str, ...], key: str) -> None:
+        with suppress(KeyError):
+            super().delete(namespace, key)
+        self._persist()
+
+    async def adelete(self, namespace: tuple[str, ...], key: str) -> None:
+        with suppress(KeyError):
+            super().delete(namespace, key)
         self._persist()
 
 
