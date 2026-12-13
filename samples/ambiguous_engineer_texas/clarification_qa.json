@@ -1,0 +1,15 @@
+{
+  "original_request": "engineer in texas",
+  "questions_asked": [
+    "What specific type of engineer are you looking to hire?",
+    "Could you specify a city or more precise location within Texas?"
+  ],
+  "answers_given": {
+    "role": "Senior Backend Software Engineer",
+    "location": "Austin, Texas"
+  },
+  "mode": "live",
+  "retry_count": 0,
+  "indexed_market_count": 48,
+  "fetched_count": 48
+}

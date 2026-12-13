@@ -1,0 +1,252 @@
+{
+  "role": "Senior Backend Software Engineer",
+  "location": "Austin, Texas",
+  "country_code": "us",
+  "generated_at": "2026-12-13T17:50:41.074312+00:00",
+  "summary": "The talent market for Senior Backend Software Engineers in Austin, Texas shows moderate activity with 24 relevant postings analyzed from 19 unique employers out of 48 total fetched. Market freshness is notable with 11 postings added in the last 7 days.",
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The market features 19 unique employers competing for a limited pool of 24 relevant postings, with a 7-day posting velocity of 45.8% and a median disclosed salary of $175,000."
+  },
+  "recommendations": {
+    "suggested_title": "Senior Backend Software Engineer",
+    "salary_band": "$162,500 - $190,000 (P25 to P75 range based on 9 disclosed postings)",
+    "top_skills_to_lead": [
+      "Python",
+      "Kubernetes",
+      "AWS",
+      "Go",
+      "Java"
+    ],
+    "ad_strategy_note": "Highlight cloud-native infrastructure and distributed systems experience, specifically calling out Python, Kubernetes, and AWS which appear in over 29% of relevant postings."
+  },
+  "insights": [
+    {
+      "category": "Salary Disclosure",
+      "statement": "Compensation is disclosed in 9 out of 24 relevant postings, representing a 37.5% disclosure rate with a median salary of $175,000.",
+      "confidence": "Medium",
+      "supporting_postings_count": 9
+    },
+    {
+      "category": "Top Employers",
+      "statement": "Realtor.com and Qrypt are the most active employers in the market, each with 3 relevant postings.",
+      "confidence": "Low",
+      "supporting_postings_count": 6
+    },
+    {
+      "category": "Skill Demand",
+      "statement": "Python is the most requested skill, appearing in 10 of the 24 relevant postings.",
+      "confidence": "Low",
+      "supporting_postings_count": 10
+    }
+  ],
+  "run_notes": {
+    "questions_asked": [
+      "What specific type of engineer are you looking to hire?",
+      "Could you specify a city or more precise location within Texas?"
+    ],
+    "answers_given": [
+      "role: Senior Backend Software Engineer",
+      "location: Austin, Texas"
+    ],
+    "indexed_market_count": 48,
+    "total_fetched": 48,
+    "postings_analyzed": 24,
+    "retries_used": 0,
+    "predicted_salaries_excluded": 0,
+    "active_filters": {},
+    "filter_relaxation": null,
+    "assumptions": [
+      "Filtered out 22 out-of-area/remote-bleed posting(s) outside Austin.",
+      "Filtered out 1 posting(s) older than 30 days."
+    ],
+    "warnings": [
+      "Incorporated user clarification answers."
+    ],
+    "token_usage": {
+      "input_tokens": 16554,
+      "output_tokens": 6013,
+      "total_tokens": 22567
+    },
+    "node_latencies_ms": {
+      "intake_request": 796.43,
+      "plan_search": 932.55,
+      "fetch_postings": 9012.4,
+      "analyze_batch": 10390.98,
+      "merge_analysis": 945.3,
+      "write_brief": 1940.82
+    },
+    "estimated_cost_usd": 0.006091
+  },
+  "metrics": {
+    "indexed_market_count": 48,
+    "total_fetched": 48,
+    "pre_filter_relevant_count": 47,
+    "relevant_postings": 24,
+    "posted_last_7d": 11,
+    "posted_last_30d": 20,
+    "freshness_7d_pct": 45.8,
+    "unique_employers": 19,
+    "top_employers": [
+      {
+        "name": "Realtor.com",
+        "count": 3
+      },
+      {
+        "name": "Qrypt",
+        "count": 3
+      },
+      {
+        "name": "PayPal",
+        "count": 2
+      },
+      {
+        "name": "York Space Systems",
+        "count": 1
+      },
+      {
+        "name": "Procore",
+        "count": 1
+      },
+      {
+        "name": "Affirm",
+        "count": 1
+      },
+      {
+        "name": "Apple",
+        "count": 1
+      },
+      {
+        "name": "Charles Schwab",
+        "count": 1
+      },
+      {
+        "name": "Deloitte",
+        "count": 1
+      },
+      {
+        "name": "Atlassian",
+        "count": 1
+      }
+    ],
+    "company_type_breakdown": [
+      {
+        "name": "product",
+        "count": 17,
+        "pct": 70.8
+      },
+      {
+        "name": "enterprise",
+        "count": 3,
+        "pct": 12.5
+      },
+      {
+        "name": "startup",
+        "count": 3,
+        "pct": 12.5
+      },
+      {
+        "name": "service",
+        "count": 1,
+        "pct": 4.2
+      }
+    ],
+    "compensation": {
+      "currency": "USD",
+      "period": "annual",
+      "disclosed_count": 9,
+      "predicted_excluded_count": 0,
+      "disclosure_rate_pct": 37.5,
+      "median": 175000.0,
+      "p25": 162500.0,
+      "p75": 190000.0,
+      "min_val": 122500.0,
+      "max_val": 230000.0,
+      "outliers_removed": 0,
+      "notes": []
+    },
+    "top_skills": [
+      {
+        "name": "Python",
+        "count": 10,
+        "pct": 41.7
+      },
+      {
+        "name": "Kubernetes",
+        "count": 8,
+        "pct": 33.3
+      },
+      {
+        "name": "AWS",
+        "count": 7,
+        "pct": 29.2
+      },
+      {
+        "name": "Go",
+        "count": 6,
+        "pct": 25.0
+      },
+      {
+        "name": "Java",
+        "count": 5,
+        "pct": 20.8
+      },
+      {
+        "name": "Kotlin",
+        "count": 5,
+        "pct": 20.8
+      },
+      {
+        "name": "PostgreSQL",
+        "count": 4,
+        "pct": 16.7
+      },
+      {
+        "name": "GraphQL",
+        "count": 4,
+        "pct": 16.7
+      },
+      {
+        "name": "Kafka",
+        "count": 4,
+        "pct": 16.7
+      },
+      {
+        "name": "REST",
+        "count": 3,
+        "pct": 12.5
+      },
+      {
+        "name": "Redis",
+        "count": 3,
+        "pct": 12.5
+      },
+      {
+        "name": "Rust",
+        "count": 3,
+        "pct": 12.5
+      },
+      {
+        "name": "Distributed Systems",
+        "count": 3,
+        "pct": 12.5
+      },
+      {
+        "name": "SQL",
+        "count": 2,
+        "pct": 8.3
+      },
+      {
+        "name": "Docker",
+        "count": 2,
+        "pct": 8.3
+      }
+    ],
+    "active_filters": {},
+    "filter_relaxation": null,
+    "assumptions": [
+      "Filtered out 22 out-of-area/remote-bleed posting(s) outside Austin.",
+      "Filtered out 1 posting(s) older than 30 days."
+    ]
+  }
+}

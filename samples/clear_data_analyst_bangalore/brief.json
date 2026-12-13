@@ -1,0 +1,277 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore, India",
+  "country_code": "in",
+  "generated_at": "2026-12-13T17:50:21.204929+00:00",
+  "summary": "Analysis of the Data Analyst market in Bangalore, India reveals 14 matching postings across 12 unique employers (expanded from 4 strict matches; see Run Notes). Compensation is disclosed in 42.9% of postings, showing a median salary of INR 570,000.",
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The market features 12 unique employers competing across 14 matching postings with a 7-day freshness velocity of 14.3% (2 recent postings) and heavy reliance on core skills like SQL present in 92.9% of postings."
+  },
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": "INR 426,000 - INR 1,578,000 (P25 to P75)",
+    "top_skills_to_lead": [
+      "SQL",
+      "Python",
+      "Microsoft Excel",
+      "Power BI",
+      "Tableau"
+    ],
+    "ad_strategy_note": "With a salary disclosure rate of 42.9% across 6 disclosed postings, explicitly including compensation ranges will help capture attention against competitor listings. Emphasize SQL and Python proficiency to attract qualified candidates."
+  },
+  "insights": [
+    {
+      "category": "Skill Demand",
+      "statement": "SQL is the dominant technical requirement, appearing in 92.9% of the relevant postings.",
+      "confidence": "Low",
+      "supporting_postings_count": 13
+    },
+    {
+      "category": "Skill Demand",
+      "statement": "Python is required across 64.3% of the matching postings.",
+      "confidence": "Low",
+      "supporting_postings_count": 9
+    },
+    {
+      "category": "Employer Landscape",
+      "statement": "TE Connectivity is the most active employer in the market with 3 postings.",
+      "confidence": "Low",
+      "supporting_postings_count": 3
+    }
+  ],
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": [],
+    "indexed_market_count": 19,
+    "total_fetched": 19,
+    "postings_analyzed": 14,
+    "retries_used": 0,
+    "predicted_salaries_excluded": 0,
+    "active_filters": {},
+    "filter_relaxation": {
+      "strict_match_count": 4,
+      "expanded_match_count": 14,
+      "reason": "Strict filters matched only 4 postings out of 14 relevant postings in the market.",
+      "changes": [
+        "Posted Within: 30 days → 90 days",
+        "Location Scope: Bangalore → Metro / Remote"
+      ],
+      "relaxed_keys": {
+        "max_days_old": "30d → 90d",
+        "location": "Bangalore → Metro / Remote"
+      }
+    },
+    "assumptions": [
+      "Narrow filter fallback: strict filters matched 4/14 relevant postings; expanded Posted Within: 30 days → 90 days, Location Scope: Bangalore → Metro / Remote to analyze 14 postings.",
+      "2 non-annual salary figure(s) annualized via heuristics."
+    ],
+    "warnings": [
+      "Narrow filter fallback applied: Strict filters matched only 4 postings out of 14 relevant postings in the market. Expanded Posted Within: 30 days → 90 days, Location Scope: Bangalore → Metro / Remote → 14 postings."
+    ],
+    "token_usage": {
+      "input_tokens": 9607,
+      "output_tokens": 2516,
+      "total_tokens": 12123
+    },
+    "node_latencies_ms": {
+      "intake_request": 939.92,
+      "plan_search": 1084.61,
+      "fetch_postings": 17710.41,
+      "analyze_batch": 4199.08,
+      "merge_analysis": 470.41,
+      "write_brief": 1880.62
+    },
+    "estimated_cost_usd": 0.002951
+  },
+  "metrics": {
+    "indexed_market_count": 19,
+    "total_fetched": 19,
+    "pre_filter_relevant_count": 14,
+    "relevant_postings": 14,
+    "posted_last_7d": 2,
+    "posted_last_30d": 8,
+    "freshness_7d_pct": 14.3,
+    "unique_employers": 12,
+    "top_employers": [
+      {
+        "name": "TE Connectivity",
+        "count": 3
+      },
+      {
+        "name": "Comviva",
+        "count": 1
+      },
+      {
+        "name": "Mahindra Aerospace",
+        "count": 1
+      },
+      {
+        "name": "LocoNav",
+        "count": 1
+      },
+      {
+        "name": "Infra.Market",
+        "count": 1
+      },
+      {
+        "name": "Capital One Financial",
+        "count": 1
+      },
+      {
+        "name": "Kotak Mahindra Bank",
+        "count": 1
+      },
+      {
+        "name": "CheQ (India)",
+        "count": 1
+      },
+      {
+        "name": "Karnataka Bank",
+        "count": 1
+      },
+      {
+        "name": "Stanley Black & Decker",
+        "count": 1
+      }
+    ],
+    "company_type_breakdown": [
+      {
+        "name": "enterprise",
+        "count": 7,
+        "pct": 50.0
+      },
+      {
+        "name": "service",
+        "count": 2,
+        "pct": 14.3
+      },
+      {
+        "name": "product",
+        "count": 2,
+        "pct": 14.3
+      },
+      {
+        "name": "startup",
+        "count": 2,
+        "pct": 14.3
+      },
+      {
+        "name": "staffing",
+        "count": 1,
+        "pct": 7.1
+      }
+    ],
+    "compensation": {
+      "currency": "INR",
+      "period": "annual",
+      "disclosed_count": 6,
+      "predicted_excluded_count": 0,
+      "disclosure_rate_pct": 42.9,
+      "median": 570000.0,
+      "p25": 426000.0,
+      "p75": 1578000.0,
+      "min_val": 372000.0,
+      "max_val": 2160000.0,
+      "outliers_removed": 0,
+      "notes": [
+        "2 non-annual salary figure(s) annualized via heuristics."
+      ]
+    },
+    "top_skills": [
+      {
+        "name": "SQL",
+        "count": 13,
+        "pct": 92.9
+      },
+      {
+        "name": "Python",
+        "count": 9,
+        "pct": 64.3
+      },
+      {
+        "name": "Microsoft Excel",
+        "count": 8,
+        "pct": 57.1
+      },
+      {
+        "name": "Power BI",
+        "count": 8,
+        "pct": 57.1
+      },
+      {
+        "name": "Tableau",
+        "count": 5,
+        "pct": 35.7
+      },
+      {
+        "name": "Data Cleaning",
+        "count": 4,
+        "pct": 28.6
+      },
+      {
+        "name": "Business Intelligence",
+        "count": 3,
+        "pct": 21.4
+      },
+      {
+        "name": "Data Modeling",
+        "count": 3,
+        "pct": 21.4
+      },
+      {
+        "name": "Dashboarding",
+        "count": 2,
+        "pct": 14.3
+      },
+      {
+        "name": "Data Management",
+        "count": 1,
+        "pct": 7.1
+      },
+      {
+        "name": "Apache Spark",
+        "count": 1,
+        "pct": 7.1
+      },
+      {
+        "name": "AWS",
+        "count": 1,
+        "pct": 7.1
+      },
+      {
+        "name": "Looker",
+        "count": 1,
+        "pct": 7.1
+      },
+      {
+        "name": "ETL",
+        "count": 1,
+        "pct": 7.1
+      },
+      {
+        "name": "Reporting",
+        "count": 1,
+        "pct": 7.1
+      }
+    ],
+    "active_filters": {},
+    "filter_relaxation": {
+      "strict_match_count": 4,
+      "expanded_match_count": 14,
+      "reason": "Strict filters matched only 4 postings out of 14 relevant postings in the market.",
+      "changes": [
+        "Posted Within: 30 days → 90 days",
+        "Location Scope: Bangalore → Metro / Remote"
+      ],
+      "relaxed_keys": {
+        "max_days_old": "30d → 90d",
+        "location": "Bangalore → Metro / Remote"
+      }
+    },
+    "assumptions": [
+      "Narrow filter fallback: strict filters matched 4/14 relevant postings; expanded Posted Within: 30 days → 90 days, Location Scope: Bangalore → Metro / Remote to analyze 14 postings.",
+      "2 non-annual salary figure(s) annualized via heuristics."
+    ]
+  }
+}
