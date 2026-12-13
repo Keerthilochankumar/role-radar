@@ -68,10 +68,6 @@
       from { stroke-dashoffset: 24; }
       to { stroke-dashoffset: 0; }
     }
-    @keyframes statusPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
-    }
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
@@ -84,7 +80,6 @@
     .kpi:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgba(37, 99, 235, 0.28); }
     .bar-fill { transform-origin: left; animation: barGrow 0.52s var(--ease) both; }
     .flow-edge.active { stroke-dasharray: 7 5; animation: edgeFlow 0.9s linear infinite; }
-    .status-dot { animation: statusPulse 2.4s ease-in-out infinite; }
     table.tbl tbody tr { transition: background-color 0.12s var(--ease); }
     table.tbl tbody tr:hover { background: var(--surface2); }
 
@@ -551,7 +546,7 @@
     .flow-edge.active {
       stroke: url(#flowGrad);
       stroke-width: 2.4;
-      filter: drop-shadow(0 0 4px rgba(110, 86, 207, 0.45));
+      filter: drop-shadow(0 0 4px rgba(37, 99, 235, 0.35));
     }
     .flow-guide {
       fill: none;
@@ -578,7 +573,7 @@
     .fn-icon { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .flow-node.done .fn-box {
       stroke: var(--indigo);
-      filter: drop-shadow(0 0 7px rgba(110, 86, 207, 0.28));
+      filter: drop-shadow(0 0 7px rgba(37, 99, 235, 0.24));
     }
     .flow-node.done .fn-icon { stroke: var(--indigo); }
     .flow-node.done .fn-label { fill: var(--ink); }
@@ -885,32 +880,31 @@
         </div>
         <div>
           <div class="brand-title">Talent Market Scout</div>
-          <div class="brand-sub">LangGraph HITL &middot; SerpApi Google Jobs &middot; Gemini</div>
+          <div class="brand-sub">Hiring Market Intelligence</div>
         </div>
         <span class="crumb"><span>Workspace</span><span>/</span><strong style="color:var(--ink);">Talent Intelligence</strong></span>
       </div>
       <div class="topbar-right">
-        <span id="db-pill" class="status-pill hidden"><span class="status-dot"></span><span id="db-pill-text">ready</span></span>
         <div class="profile-wrap" id="profile-wrap">
           <button type="button" id="profile-trigger" class="profile-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile-menu">
             <span id="profile-avatar" class="avatar-dot" style="background:#2563eb">DF</span>
             <span id="profile-label">Default</span>
-            <span id="profile-currency-pill" class="profile-cur-pill hidden" title="Remembered currency in LangGraph Store"></span>
+            <span id="profile-currency-pill" class="profile-cur-pill hidden" title="Saved reporting currency for this profile"></span>
             <span class="profile-chev" aria-hidden="true">&#9662;</span>
           </button>
-          <div id="profile-menu" class="profile-menu hidden" role="dialog" aria-label="CSM profile and memory settings">
+          <div id="profile-menu" class="profile-menu hidden" role="dialog" aria-label="Workspace profile and currency settings">
             <div class="profile-menu-head">
-              <div class="profile-menu-title">CSM Workspace Profile</div>
-              <div class="profile-menu-sub">No login needed &mdash; LangGraph Store isolates currency memory &amp; brief history per profile.</div>
+              <div class="profile-menu-title">Workspace Profile</div>
+              <div class="profile-menu-sub">Switch recruiter profiles to keep reporting currency and brief history separate.</div>
             </div>
-            <div id="profile-list" class="profile-list" role="listbox" aria-label="Saved CSM profiles"></div>
+            <div id="profile-list" class="profile-list" role="listbox" aria-label="Saved workspace profiles"></div>
             <form id="profile-add-form" class="profile-add-row">
-              <input id="profile-add-input" type="text" maxlength="32" placeholder="Add profile (e.g. sarah_uk)" aria-label="New CSM profile name">
+              <input id="profile-add-input" type="text" maxlength="32" placeholder="Add profile (e.g. sarah_uk)" aria-label="New profile name">
               <button type="submit" class="btn btn-ghost">Switch</button>
             </form>
             <div class="mem-card">
               <div class="mem-head">
-                <span class="mem-title">Store Currency Memory</span>
+                <span class="mem-title">Preferred Currency</span>
                 <span id="mem-currency-status" class="mem-val empty">Auto</span>
               </div>
               <div class="mem-controls">
@@ -952,9 +946,9 @@
 
           <div class="chips" aria-label="Quick examples">
             <button type="button" class="chip" data-example="Data Analyst, Bangalore">Data Analyst, Bangalore</button>
-            <button type="button" class="chip" data-example="Engineer, Texas">Engineer, Texas (HITL)</button>
+            <button type="button" class="chip" data-example="Engineer, Texas">Engineer, Texas</button>
             <button type="button" class="chip" data-example="Senior Python Backend Engineer, Austin, TX">Senior Python, Austin</button>
-            <button type="button" class="chip" data-example="COBOL Mainframe Architect, Boise, Idaho">Niche (Boise)</button>
+            <button type="button" class="chip" data-example="COBOL Mainframe Architect, Boise, Idaho">COBOL Architect, Boise</button>
           </div>
 
           <details id="filters-drawer" class="drawer">
@@ -1080,7 +1074,6 @@
           </label>
 
           <button id="run-btn" type="submit" class="btn btn-primary">Generate Market Brief</button>
-          <div id="thread-meta" class="thread-chip hidden"></div>
         </form>
       </section>
 
@@ -1095,17 +1088,17 @@
       </nav>
 
       <!-- Horizontal Visual Node-Graph Live Pipeline -->
-      <section id="progress-card" class="panel flow-panel hidden" aria-label="Live pipeline graph">
+      <section id="progress-card" class="panel flow-panel hidden" aria-label="Research progress">
         <h2 class="panel-title" style="margin-bottom:8px;">
-          <span>Live Pipeline Graph</span>
+          <span>Research Progress</span>
           <span id="flow-badge" class="badge b-indigo" style="font-size:0.68rem;">Running</span>
         </h2>
         <div class="flow-canvas-wrap">
-          <svg id="flow-svg" class="flow-svg" viewBox="0 0 920 256" role="img" aria-label="Talent Market Scout execution graph">
+          <svg id="flow-svg" class="flow-svg" viewBox="0 0 920 256" role="img" aria-label="Market research progress diagram">
             <defs>
               <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#3b82f6"/>
-                <stop offset="100%" stop-color="#7c3aed"/>
+                <stop offset="0%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#059669"/>
               </linearGradient>
             </defs>
             <g id="flow-guides"></g>
@@ -1114,11 +1107,11 @@
           </svg>
         </div>
         <div class="flow-status">
-          <span id="flow-latest">Starting pipeline…</span>
+          <span id="flow-latest">Starting research…</span>
           <span id="flow-elapsed" style="font-family:var(--mono);font-size:0.74rem;"></span>
         </div>
         <details class="flow-log">
-          <summary>Execution Log</summary>
+          <summary>Activity Details</summary>
           <ul id="steps-list" class="timeline"></ul>
         </details>
       </section>
@@ -1134,11 +1127,11 @@
           </svg>
         </div>
         <h2>Evidence-backed hiring market briefs</h2>
-        <p>Enter a role and location on the left. Talent Market Scout clarifies ambiguity, gathers live Google Jobs postings via SerpApi, computes deterministic compensation &amp; skill metrics, and produces a client-ready brief.</p>
+        <p>Enter a role and location to generate a client-ready talent market brief with live compensation benchmarks, top skills, employer demand, and hiring outlook.</p>
         <div class="empty-steps">
-          <div class="empty-step"><strong>1. Clarify (HITL)</strong><span>Pauses via LangGraph <code>interrupt()</code> when a request is ambiguous.</span></div>
-          <div class="empty-step"><strong>2. Gather &amp; Filter</strong><span>Applies role, company type, salary, and dynamic year-range filters.</span></div>
-          <div class="empty-step"><strong>3. Grounded Brief</strong><span>Pure-Python median, IQR, skill counts, and confidence tags.</span></div>
+          <div class="empty-step"><strong>1. Clarify Scope</strong><span>Asks quick follow-up questions when a role or location is broad.</span></div>
+          <div class="empty-step"><strong>2. Match &amp; Filter</strong><span>Filters live job postings by experience, role type, work mode, company type, and pay.</span></div>
+          <div class="empty-step"><strong>3. Executive Brief</strong><span>Delivers verified salary medians, skill demand, and evidence-backed insights.</span></div>
         </div>
       </div>
 
@@ -1168,8 +1161,6 @@
             <button id="download-json-btn" type="button" class="btn btn-ghost">Download JSON</button>
           </div>
         </div>
-
-        <div id="telemetry-bar" class="telemetry hidden"></div>
 
         <div role="tabpanel" id="panel-brief" aria-labelledby="tab-brief" tabindex="0">
           <div id="brief-content"></div>
@@ -1223,14 +1214,6 @@
       history: [], runCache: {},
     };
     const $ = (id) => document.getElementById(id);
-
-    // Health badge
-    fetch("/health").then((r) => r.json()).then((d) => {
-      if (d && d.persistence) {
-        $("db-pill-text").textContent = d.persistence;
-        $("db-pill").classList.remove("hidden");
-      }
-    }).catch(() => {});
 
     // Theme switcher
     const themeBtns = Array.from(document.querySelectorAll("[data-theme-btn]"));
@@ -1554,7 +1537,7 @@
         const data = await res.json();
         state.savedCurrency = data.currency || null;
         renderProfileUi();
-        showToast(state.savedCurrency ? `Saved ${state.savedCurrency} memory for ${getProfileObj(state.userId).name}` : "Cleared saved currency memory");
+        showToast(state.savedCurrency ? `Saved ${state.savedCurrency} preference for ${getProfileObj(state.userId).name}` : "Cleared preferred currency");
       } catch (_) {
         showToast("Could not update currency memory");
       }
@@ -1573,8 +1556,6 @@
       $("hitl-card").classList.add("hidden");
       $("progress-card").classList.add("hidden");
       $("output-card").classList.add("hidden");
-      $("telemetry-bar").classList.add("hidden");
-      $("thread-meta").classList.add("hidden");
       $("empty-state").classList.remove("hidden");
       renderHistoryTabs();
       $("query-input").focus();
@@ -1635,8 +1616,6 @@
       state.totalDurationMs = Number(data.total_duration_ms || 0);
       state.tokenUsage = data.token_usage || {};
       state.estimatedCostUsd = Number(data.estimated_cost_usd || 0);
-      $("thread-meta").textContent = `thread_id: ${data.thread_id}`;
-      $("thread-meta").classList.remove("hidden");
       $("progress-card").classList.add("hidden");
       $("hitl-card").classList.add("hidden");
       renderBrief();
@@ -1828,27 +1807,40 @@
         $("flow-badge").className = "badge b-ok";
       }
       if (status === "paused") {
-        $("flow-badge").textContent = "Paused (HITL)";
+        $("flow-badge").textContent = "Needs Input";
         $("flow-badge").className = "badge b-warn";
       }
       renderFlowGraph();
     }
 
+    const NODE_LABELS = {
+      intake_request: "Request Intake",
+      clarify_with_user: "Clarify Scope",
+      plan_search: "Search Strategy",
+      approve_plan: "Plan Review",
+      fetch_postings: "Market Search",
+      broaden_search: "Broaden Search",
+      analyze_batch: "Posting Analysis",
+      merge_analysis: "Market Aggregation",
+      web_search_fallback: "Web Benchmark",
+      write_brief: "Executive Brief",
+    };
+
     function addStep(node, summary, status = "done", durationMs = null) {
       $("progress-card").classList.remove("hidden");
       $("empty-state").classList.add("hidden");
-      $("flow-latest").innerHTML = `<strong>${esc(node)}</strong> — ${esc(summary)}`;
+      const label = NODE_LABELS[node] || node;
+      $("flow-latest").innerHTML = `<strong>${esc(label)}</strong> — ${esc(summary)}`;
       if (durationMs != null) $("flow-elapsed").textContent = fmtMs(durationMs);
       updateFlowGraph(node, status, durationMs);
       const list = $("steps-list");
       const timeHtml = durationMs != null ? `<span class="tl-ms">${esc(fmtMs(durationMs))}</span>` : "";
-      // Replace paused HITL row in-place on completion so approve_plan/clarify never appear twice.
       if (status === "done") {
         const pausedItems = list.querySelectorAll("li.tl-item.paused");
         for (const item of pausedItems) {
           if (item.dataset.node === node) {
             item.classList.remove("paused");
-            item.innerHTML = `<span class="tl-dot">✓</span><div class="tl-body"><div class="tl-node">${esc(node)}</div><div class="tl-msg">${esc(summary)}</div></div>${timeHtml}`;
+            item.innerHTML = `<span class="tl-dot">✓</span><div class="tl-body"><div class="tl-node">${esc(label)}</div><div class="tl-msg">${esc(summary)}</div></div>${timeHtml}`;
             return;
           }
         }
@@ -1856,7 +1848,7 @@
       const li = document.createElement("li");
       li.dataset.node = node;
       li.className = `tl-item ${status === "paused" ? "paused" : ""}`;
-      li.innerHTML = `<span class="tl-dot">${status === "paused" ? "?" : "✓"}</span><div class="tl-body"><div class="tl-node">${esc(node)}</div><div class="tl-msg">${esc(summary)}</div></div>${timeHtml}`;
+      li.innerHTML = `<span class="tl-dot">${status === "paused" ? "?" : "✓"}</span><div class="tl-body"><div class="tl-node">${esc(label)}</div><div class="tl-msg">${esc(summary)}</div></div>${timeHtml}`;
       list.appendChild(li);
     }
 
@@ -1869,11 +1861,6 @@
       const inTok = Number(state.tokenUsage.input_tokens || rn.token_usage?.input_tokens || 0);
       const outTok = Number(state.tokenUsage.output_tokens || rn.token_usage?.output_tokens || 0);
       const cost = Number(state.estimatedCostUsd || rn.estimated_cost_usd || 0);
-      const parts = [];
-      if (state.totalDurationMs > 0) parts.push(`<span>Duration: <strong>${esc(fmtMs(state.totalDurationMs))}</strong></span>`);
-      if (totTok > 0) parts.push(`<span>Tokens: <strong>${totTok.toLocaleString()}</strong> (${inTok.toLocaleString()} in / ${outTok.toLocaleString()} out)</span>`);
-      if (cost > 0) parts.push(`<span>Est. cost: <strong>$${cost.toFixed(5)}</strong></span>`);
-      if (parts.length) { $("telemetry-bar").innerHTML = parts.join(""); $("telemetry-bar").classList.remove("hidden"); }
 
       const relax = m.filter_relaxation || rn.filter_relaxation || null;
       const relaxedKeys = (relax && relax.relaxed_keys) || {};
@@ -1955,17 +1942,22 @@
       if ((rn.answers_given || []).length) audit.push(`<li><strong>Answers:</strong> ${esc(rn.answers_given.join(" | "))}</li>`);
       if ((rn.assumptions || []).length) audit.push(`<li><strong>Assumptions:</strong> ${esc(rn.assumptions.join(" | "))}</li>`);
       if ((rn.warnings || []).length) audit.push(`<li><strong>Warnings:</strong> ${esc(rn.warnings.join(" | "))}</li>`);
+      if (state.threadId) audit.push(`<li><strong>Run ID:</strong> <code>${esc(state.threadId)}</code></li>`);
+      if (state.totalDurationMs > 0) audit.push(`<li><strong>Processing Time:</strong> ${esc(fmtMs(state.totalDurationMs))}</li>`);
+      if (totTok > 0) audit.push(`<li><strong>Token Usage:</strong> ${totTok.toLocaleString()} (${inTok.toLocaleString()} in / ${outTok.toLocaleString()} out)</li>`);
+      if (cost > 0) audit.push(`<li><strong>Estimated Cost:</strong> $${cost.toFixed(5)}</li>`);
 
       const topEmps = (m.top_employers || []).slice(0, 6);
       const empStripHtml = topEmps.length
         ? `<div class="emp-strip" aria-label="Top hiring employers">${topEmps.map((e) => `<span class="emp-pill"><span class="avatar-dot" style="background:${avatarColor(e.name)}">${esc(initials(e.name))}</span><span>${esc(e.name)}</span><span style="color:var(--muted);font-family:var(--mono);font-size:0.7rem;">${e.count}</span></span>`).join("")}</div>`
         : "";
+      const durMeta = state.totalDurationMs > 0 ? ` &middot; Completed in ${esc(fmtMs(state.totalDurationMs))}` : "";
 
       $("brief-content").innerHTML = `
         <div class="brief-hero anim-in">
           <div>
             <h2>${esc(b.role)} &mdash; ${esc(b.location || "Unspecified")}</h2>
-            <div class="brief-meta">Country: ${esc((b.country_code || "").toUpperCase())} &middot; Generated ${esc(b.generated_at ? new Date(b.generated_at).toLocaleString() : "")}</div>
+            <div class="brief-meta">Country: ${esc((b.country_code || "").toUpperCase())} &middot; Generated ${esc(b.generated_at ? new Date(b.generated_at).toLocaleString() : "")}${durMeta}</div>
           </div>
           <span class="badge ${confBadge(b.hiring_outlook?.label)}" style="font-size:0.8rem;padding:6px 13px;">${esc(b.hiring_outlook?.label || "Competitive")}</span>
         </div>
@@ -2081,7 +2073,7 @@
       fields.innerHTML = "";
       if (state.interruptType === "approve_plan") {
         $("hitl-title").textContent = "Review Search Plan";
-        $("hitl-subtitle").textContent = "Edit the search plan below before fetching live Google Jobs postings.";
+        $("hitl-subtitle").textContent = "Edit the search plan below before fetching live job postings.";
         $("resume-btn").textContent = "Approve & Fetch";
         const plan = payload.search_plan || {};
         fields.innerHTML = `
@@ -2131,8 +2123,6 @@
             const data = JSON.parse(dataStr);
             if (data.thread_id) {
               state.threadId = data.thread_id;
-              $("thread-meta").textContent = `thread_id: ${data.thread_id}`;
-              $("thread-meta").classList.remove("hidden");
             }
             if (evName === "node_update") addStep(data.node, data.summary, "done", data.duration_ms ?? null);
             else if (evName === "interrupt") renderHitlForm(data.payload);
@@ -2173,7 +2163,6 @@
       resetFlowGraph();
       $("hitl-card").classList.add("hidden");
       $("output-card").classList.add("hidden");
-      $("telemetry-bar").classList.add("hidden");
       $("empty-state").classList.add("hidden");
       consumeSse("/runs", {
         query: $("query-input").value.trim(),

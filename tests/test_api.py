@@ -348,5 +348,18 @@ def test_frontend_has_no_dangling_dom_ids_or_removed_helpers() -> None:
     referenced_ids = set(re.findall(r'\$\("([^"]+)"\)', script))
     assert referenced_ids - dom_ids == set()
 
-    for removed in ("renderRecentBriefs", "saveRecentBrief", "loadRecentBriefs", "user-id-input"):
+    for removed in (
+        "renderRecentBriefs",
+        "saveRecentBrief",
+        "loadRecentBriefs",
+        "user-id-input",
+        "db-pill",
+        "telemetry-bar",
+        "thread-meta",
+        "LangGraph",
+        "SerpApi",
+        "Gemini",
+        "Pure-Python",
+        "(HITL)",
+    ):
         assert removed not in html

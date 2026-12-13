@@ -181,7 +181,7 @@ def _summarize_node_update(node: str, update: Any) -> str:
         retry = update.get("retry_count", "?")
         return f"Broadened search strategy (retry {retry})"
     if node == "web_search_fallback":
-        return "0 postings found — ran Gemini Google Search fallback (directional)"
+        return "0 matching postings found — gathered directional web benchmarks"
     if node == "analyze_batch":
         batches = update.get("batch_analyses") or []
         count = sum(len(getattr(b, "extractions", []) or []) for b in batches)
