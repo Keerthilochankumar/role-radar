@@ -625,3 +625,55 @@ async def test_web_search_fallback_runs_when_post_filters_reduce_relevant_to_zer
     assert res["merged_metrics"].relevant_postings == 0
     assert "example.com/in-da" in res["web_fallback_sources"][0]
     assert all(ins.confidence == "Low" for ins in res["brief"].insights)
+
+
+async def test_route_after_merge_broadens_when_relevant_below_threshold() -> None:
+    """When fetched >= 15 but relevant < 15, route_after_merge loops through broaden_search up to 2x."""
+
+    class _SparseRelevantLLM(FakeLLM):
+        def with_structured_output(self, schema: type[Any], include_raw: bool = False) -> Any:
+            if schema is BatchExtraction:
+                parent = self
+
+                class _BatchRunner:
+                    async def ainvoke(self, messages: list[Any]) -> dict[str, Any]:
+                        parent.batch_calls += 1
+                        text = str(messages[-1].content)
+                        count = sum(1 for line in text.splitlines() if line.startswith("["))
+                        extractions = [
+                            PostingExtraction(
+                                i=i,
+                                rel=(i < 6),
+                                relevance_score=3 if i < 6 else 1,
+                                skills=["Python"] if i < 6 else [],
+                            )
+                            for i in range(count)
+                        ]
+                        return {
+                            "raw": AIMessage(content="ok"),
+                            "parsed": BatchExtraction(batch_index=0, extractions=extractions),
+                            "parsing_error": None,
+                        }
+
+                return _BatchRunner()
+            return super().with_structured_output(schema, include_raw=include_raw)
+
+    llm = _SparseRelevantLLM(
+        intake=IntakeAssessment(
+            role="Data Analyst",
+            location="Bangalore",
+            country_code="in",
+            is_clear=True,
+        )
+    )
+    graph = create_graph(checkpointer=InMemorySaver(), store=InMemoryStore(), llm_primary=llm)
+    postings = [_make_posting(i, currency="INR") for i in range(18)]
+    with patch("src.agent.nodes.search_jobs", _fake_search_tool(postings, 18)):
+        res = await graph.ainvoke(
+            {"raw_request": "Data Analyst, Bangalore"},
+            config={"configurable": {"thread_id": "t-merge-broaden"}},
+        )
+    assert res["retry_count"] == 2
+    assert res["merged_metrics"].relevant_postings == 6
+    # Latest batch_index wins — SQL/Python must not be triple-counted across retries.
+    assert res["merged_metrics"].top_skills[0].count == 6

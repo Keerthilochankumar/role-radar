@@ -1,0 +1,174 @@
+{
+  "role": "Kubernetes Platform Engineer",
+  "location": "Boise, Idaho",
+  "country_code": "us",
+  "generated_at": "2026-12-13T17:59:23.511873+00:00",
+  "summary": "The hiring market for Kubernetes Platform Engineer in Boise, Idaho features 3 total matching postings across 3 unique employers. Compensation is disclosed in 66.7% of the analyzed postings, reflecting a median annual salary of $210,500.",
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The market is defined by 3 unique employers competing for talent with no recent 7-day posting velocity and a strong concentration of enterprise organizations."
+  },
+  "recommendations": {
+    "suggested_title": "Kubernetes Platform Engineer",
+    "salary_band": "$205,000 - $216,000 annual",
+    "top_skills_to_lead": [
+      "Kubernetes",
+      "Cloud-native",
+      "DevOps",
+      "Terraform",
+      "CI/CD"
+    ],
+    "ad_strategy_note": "With 3 total matching postings and 3 unique employers in the market, lead with core Kubernetes and cloud infrastructure requirements to capture active talent."
+  },
+  "insights": [
+    {
+      "category": "Compensation",
+      "statement": "Salary data is disclosed in 2 of the 3 analyzed postings (66.7% disclosure rate), showing a median annual compensation of $210,500 with a range from $205,000 to $216,000.",
+      "confidence": "Low",
+      "supporting_postings_count": 2
+    },
+    {
+      "category": "Skills",
+      "statement": "Kubernetes appears in all 3 matching postings (100.0%), making it the essential core requirement for the role.",
+      "confidence": "Low",
+      "supporting_postings_count": 3
+    },
+    {
+      "category": "Employer Landscape",
+      "statement": "The market includes 3 unique employers across 3 total postings, dominated by enterprise organizations representing 66.7% of the employer breakdown.",
+      "confidence": "Low",
+      "supporting_postings_count": 3
+    }
+  ],
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": [],
+    "indexed_market_count": 3,
+    "total_fetched": 3,
+    "postings_analyzed": 3,
+    "retries_used": 2,
+    "predicted_salaries_excluded": 0,
+    "active_filters": {},
+    "filter_relaxation": null,
+    "assumptions": [],
+    "warnings": [
+      "Broaden retry 1: widened title variants to ['Kubernetes Platform Engineer', 'K8s Engineer', 'Cloud Platform Engineer'].",
+      "Broaden retry 2: widened distance_km=100, max_days_old=90."
+    ],
+    "token_usage": {
+      "input_tokens": 4367,
+      "output_tokens": 1168,
+      "total_tokens": 5535
+    },
+    "node_latencies_ms": {
+      "intake_request": 922.76,
+      "plan_search": 907.43,
+      "fetch_postings": 7232.68,
+      "broaden_search": 0.09,
+      "analyze_batch": 1637.78,
+      "merge_analysis": 500.68,
+      "write_brief": 1641.65
+    },
+    "estimated_cost_usd": 0.001356
+  },
+  "metrics": {
+    "indexed_market_count": 3,
+    "total_fetched": 3,
+    "pre_filter_relevant_count": 3,
+    "relevant_postings": 3,
+    "posted_last_7d": 0,
+    "posted_last_30d": 2,
+    "freshness_7d_pct": 0.0,
+    "unique_employers": 3,
+    "top_employers": [
+      {
+        "name": "Bwi IT",
+        "count": 1
+      },
+      {
+        "name": "R1 Rcm",
+        "count": 1
+      },
+      {
+        "name": "CVS Health",
+        "count": 1
+      }
+    ],
+    "company_type_breakdown": [
+      {
+        "name": "enterprise",
+        "count": 2,
+        "pct": 66.7
+      },
+      {
+        "name": "service",
+        "count": 1,
+        "pct": 33.3
+      }
+    ],
+    "compensation": {
+      "currency": "USD",
+      "period": "annual",
+      "disclosed_count": 2,
+      "predicted_excluded_count": 0,
+      "disclosure_rate_pct": 66.7,
+      "median": 210500.0,
+      "p25": 207750.0,
+      "p75": 213250.0,
+      "min_val": 205000.0,
+      "max_val": 216000.0,
+      "outliers_removed": 0,
+      "notes": []
+    },
+    "top_skills": [
+      {
+        "name": "Kubernetes",
+        "count": 3,
+        "pct": 100.0
+      },
+      {
+        "name": "Cloud-native",
+        "count": 1,
+        "pct": 33.3
+      },
+      {
+        "name": "DevOps",
+        "count": 1,
+        "pct": 33.3
+      },
+      {
+        "name": "Docker",
+        "count": 1,
+        "pct": 33.3
+      },
+      {
+        "name": "Terraform",
+        "count": 1,
+        "pct": 33.3
+      },
+      {
+        "name": "CI/CD",
+        "count": 1,
+        "pct": 33.3
+      },
+      {
+        "name": "Google Cloud",
+        "count": 1,
+        "pct": 33.3
+      },
+      {
+        "name": "AWS",
+        "count": 1,
+        "pct": 33.3
+      },
+      {
+        "name": "Azure",
+        "count": 1,
+        "pct": 33.3
+      }
+    ],
+    "active_filters": {},
+    "filter_relaxation": null,
+    "assumptions": []
+  }
+}

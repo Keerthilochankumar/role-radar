@@ -1,0 +1,11 @@
+{
+  "mode": "live",
+  "raw_request": "Kubernetes Platform Engineer in Boise, Idaho",
+  "retry_count": 2,
+  "indexed_market_count": 3,
+  "fetched_count": 3,
+  "run_notes": [
+    "Broaden retry 1: widened title variants to ['Kubernetes Platform Engineer', 'K8s Engineer', 'Cloud Platform Engineer'].",
+    "Broaden retry 2: widened distance_km=100, max_days_old=90."
+  ]
+}

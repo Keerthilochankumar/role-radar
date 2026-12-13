@@ -265,7 +265,9 @@ def _resolve_relevant_postings(
     exp_by_idx: dict[int, tuple[int | None, int | None]] = {}
     seen_any = False
 
-    for batch in batch_analyses:
+    # Keep latest BatchExtraction per batch_index so post-merge broaden retries never double-count.
+    latest_by_batch = {b.batch_index: b for b in batch_analyses}
+    for batch in (latest_by_batch[k] for k in sorted(latest_by_batch)):
         offset = batch.batch_index * batch_size
         for item in batch.extractions:
             global_idx = offset + item.i

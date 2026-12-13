@@ -1353,6 +1353,7 @@
       ["enough_gate", "analyze_batch", "M574,128 L620,128"],
       ["enough_gate", "web_search_fallback", "M558,148 C584,198 624,202 670,202"],
       ["analyze_batch", "merge_analysis", "M668,128 L720,128"],
+      ["merge_analysis", "broaden_search", "M744,104 C720,42 584,42 524,54"],
       ["merge_analysis", "web_search_fallback", "M738,152 C730,188 726,202 718,202"],
       ["merge_analysis", "write_brief", "M768,128 L834,128"],
       ["web_search_fallback", "write_brief", "M718,202 C788,202 814,166 840,146"],
@@ -1434,7 +1435,8 @@
       }
       if (node === "broaden_search") {
         flowState.retries += 1;
-        flowState.edges.add("enough_gate->broaden_search");
+        if (flowState.nodes.merge_analysis) flowState.edges.add("merge_analysis->broaden_search");
+        else flowState.edges.add("enough_gate->broaden_search");
         flowState.edges.add("broaden_search->fetch_postings");
       }
       if (node === "analyze_batch") flowState.edges.add("enough_gate->analyze_batch");

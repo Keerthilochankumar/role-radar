@@ -43,7 +43,8 @@ flowchart TD
     fetch_postings -->|"0 postings (after retries)"| web_search_fallback
     fetch_postings -->|"Send() batches of 30"| analyze_batch
     analyze_batch --> merge_analysis
-    merge_analysis -->|"0 matching after filters"| web_search_fallback
+    merge_analysis -->|"< min relevant & retries < 2"| broaden_search
+    merge_analysis -->|"0 matching after retries"| web_search_fallback
     merge_analysis -->|"matched > 0"| write_brief
     web_search_fallback --> write_brief
     write_brief --> END([END])
@@ -113,9 +114,10 @@ uv run python evals/check_invariants.py
 
 ## Sample Runs
 
-Two live sample runs are included in `samples/`:
-- `samples/clear_data_analyst_bangalore/` (`brief.json`, `brief.md`) — clear request going straight through.
-- `samples/ambiguous_engineer_texas/` (`brief.json`, `brief.md`, `qa_log.json`) — ambiguous request triggering the Step 2 clarifying pause and resuming.
+Three live sample runs (generated end-to-end via the compiled `StateGraph` in `scripts/run_samples.py`) are included in `samples/`:
+- `samples/clear_data_analyst_bangalore/` (`brief.json`, `brief.md`, `run_log.json`) — clear request going straight through.
+- `samples/ambiguous_engineer_texas/` (`brief.json`, `brief.md`, `clarification_qa.json`) — ambiguous request triggering the Step 2 clarifying pause and resuming.
+- `samples/niche_k8s_boise/` (`brief.json`, `brief.md`, `run_log.json`) — sparse niche role demonstrating the bounded `broaden_search` retry loop (`Broaden Retries Used: 2`).
 
 ## Known Limitations
 

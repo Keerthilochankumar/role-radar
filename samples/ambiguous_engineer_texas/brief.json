@@ -60,9 +60,7 @@
       "Filtered out 22 out-of-area/remote-bleed posting(s) outside Austin.",
       "Filtered out 1 posting(s) older than 30 days."
     ],
-    "warnings": [
-      "Incorporated user clarification answers."
-    ],
+    "warnings": [],
     "token_usage": {
       "input_tokens": 16554,
       "output_tokens": 6013,

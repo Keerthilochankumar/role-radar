@@ -85,7 +85,11 @@ def create_graph(
     builder.add_conditional_edges(
         "merge_analysis",
         route_after_merge,
-        {"web_search_fallback": "web_search_fallback", "write_brief": "write_brief"},
+        {
+            "broaden_search": "broaden_search",
+            "web_search_fallback": "web_search_fallback",
+            "write_brief": "write_brief",
+        },
     )
     builder.add_edge("write_brief", END)
 

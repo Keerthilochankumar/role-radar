@@ -507,6 +507,8 @@ def make_nodes(
         filters = get_filters(state)
         target_location = (state.get("location") or "").strip()
         target_role = (state.get("role") or "").strip()
+        retry_count = int(state.get("retry_count") or 0)
+        # Let graph broadening run first; apply progressive filter relaxation once retries exhaust.
         metrics = compute_market_metrics(
             postings=postings,
             batch_analyses=batches,
@@ -515,19 +517,29 @@ def make_nodes(
             synonym_map=synonym_map,
             batch_size=settings.batch_size,
             filters=filters,
+            allow_relaxation=(retry_count >= settings.max_retries),
             target_location=target_location,
             target_role=target_role,
         )
-        slim_postings = rerank_and_slim_postings(
-            postings, batches, settings.batch_size, filters, target_location
+        will_broaden = (
+            metrics.relevant_postings < settings.min_relevant_postings
+            and retry_count < settings.max_retries
+        )
+        # Preserve full descriptions when broadening will re-run analyze_batch.
+        out_postings = (
+            postings
+            if will_broaden
+            else rerank_and_slim_postings(
+                postings, batches, settings.batch_size, filters, target_location
+            )
         )
         merge_out: dict[str, Any] = {
             "merged_metrics": metrics,
-            "raw_postings": slim_postings,
+            "raw_postings": out_postings,
             "token_usage": usage,
             "node_latencies_ms": {"merge_analysis": elapsed_ms(t0)},
         }
-        if metrics.filter_relaxation is not None:
+        if not will_broaden and metrics.filter_relaxation is not None:
             rel = metrics.filter_relaxation
             merge_out["run_notes"] = [
                 f"Narrow filter fallback applied: {rel.reason} Expanded {', '.join(rel.changes)} → {rel.expanded_match_count} postings."
@@ -639,6 +651,14 @@ def make_nodes(
         model_name = str(getattr(narrative_model, "model", "") or get_settings().primary_model)
         est_cost = estimate_cost_usd(combined_tokens, model=model_name)
 
+        _info_prefixes = (
+            "Incorporated user clarification answers.",
+            "Search plan approved by user.",
+            "Search plan updated during user approval.",
+            "Saved preferred reporting currency:",
+        )
+        warning_notes = [n for n in existing_notes if not n.startswith(_info_prefixes)]
+
         brief = MarketBrief(
             role=role,
             location=location,
@@ -659,7 +679,7 @@ def make_nodes(
                 active_filters=dict(metrics.active_filters),
                 filter_relaxation=metrics.filter_relaxation,
                 assumptions=list(metrics.assumptions),
-                warnings=list(existing_notes),
+                warnings=warning_notes,
                 token_usage=combined_tokens,
                 node_latencies_ms=combined_latencies,
                 estimated_cost_usd=est_cost,
@@ -762,14 +782,16 @@ def route_after_fetch(state: ScoutState) -> str | list[Send]:
 
 
 def route_after_merge(state: ScoutState) -> str:
-    """Trigger web fallback once if post-filters leave 0 matching postings."""
+    """Broaden on relevant count below threshold, run web fallback on 0, else write brief."""
+    settings = get_settings()
     metrics = state.get("merged_metrics")
-    if (
-        metrics is not None
-        and getattr(metrics, "relevant_postings", 0) == 0
-        and not state.get("web_fallback_ran")
-    ):
-        return "web_search_fallback"
+    retry_count = int(state.get("retry_count") or 0)
+    if metrics is not None:
+        rel = int(getattr(metrics, "relevant_postings", 0))
+        if rel < settings.min_relevant_postings and retry_count < settings.max_retries:
+            return "broaden_search"
+        if rel == 0 and not state.get("web_fallback_ran"):
+            return "web_search_fallback"
     return "write_brief"
 
 

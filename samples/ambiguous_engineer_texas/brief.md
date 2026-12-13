@@ -76,8 +76,6 @@ The talent market for Senior Backend Software Engineers in Austin, Texas shows m
 - **Assumptions:**
   - Filtered out 22 out-of-area/remote-bleed posting(s) outside Austin.
   - Filtered out 1 posting(s) older than 30 days.
-- **Warnings:**
-  - Incorporated user clarification answers.
 - **Token Usage:** input_tokens=16,554, output_tokens=6,013, total_tokens=22,567
 - **Total Duration:** 24.02s (24,018 ms)
 - **Estimated Cost:** $0.0061 USD

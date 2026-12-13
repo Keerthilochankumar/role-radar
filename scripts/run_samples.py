@@ -350,7 +350,7 @@ def _write_dir(path: Path, brief: MarketBrief, extra_name: str, extra_data: dict
     (path / extra_name).write_text(json.dumps(extra_data, indent=2), encoding="utf-8")
 
 
-async def _run_live(samples_root: Path) -> None:
+async def _run_live(samples_root: Path, only: str = "all") -> None:
     import shutil
 
     from langgraph.checkpoint.memory import MemorySaver
@@ -381,58 +381,84 @@ async def _run_live(samples_root: Path) -> None:
     )
     ctx = Context(user_id="samples", max_postings_cap=60)
 
-    clear_dir = samples_root / "clear_data_analyst_bangalore"
-    ambig_dir = samples_root / "ambiguous_engineer_texas"
-    for d in (clear_dir, ambig_dir):
+    def _reset_dir(d: Path) -> Path:
         if d.exists():
             shutil.rmtree(d)
+        return d
 
     # 1. Clear scenario (full compiled StateGraph end-to-end)
-    res1 = await graph.ainvoke(
-        {"raw_request": "Data Analyst in Bangalore, India"},
-        config={"configurable": {"thread_id": "sample-clear"}},
-        context=ctx,
-    )
-    if res1.get("brief") is not None:
-        _write_dir(
-            clear_dir,
-            res1["brief"],
-            "run_log.json",
-            {
-                "mode": "live",
-                "raw_request": "Data Analyst in Bangalore, India",
-                "retry_count": res1.get("retry_count", 0),
-                "indexed_market_count": res1.get("indexed_market_count", 0),
-                "fetched_count": len(res1.get("raw_postings") or []),
-                "run_notes": res1.get("run_notes") or [],
-            },
+    if only in {"all", "clear"}:
+        clear_dir = _reset_dir(samples_root / "clear_data_analyst_bangalore")
+        res1 = await graph.ainvoke(
+            {"raw_request": "Data Analyst in Bangalore, India"},
+            config={"configurable": {"thread_id": "sample-clear"}},
+            context=ctx,
         )
+        if res1.get("brief") is not None:
+            _write_dir(
+                clear_dir,
+                res1["brief"],
+                "run_log.json",
+                {
+                    "mode": "live",
+                    "raw_request": "Data Analyst in Bangalore, India",
+                    "retry_count": res1.get("retry_count", 0),
+                    "indexed_market_count": res1.get("indexed_market_count", 0),
+                    "fetched_count": len(res1.get("raw_postings") or []),
+                    "run_notes": res1.get("run_notes") or [],
+                },
+            )
 
     # 2. Ambiguous scenario (full compiled StateGraph with interrupt() + Command(resume=...))
-    cfg2 = {"configurable": {"thread_id": "sample-ambiguous"}}
-    res2 = await graph.ainvoke({"raw_request": "engineer in texas"}, config=cfg2, context=ctx)
-    qa: dict[str, Any] = {"original_request": "engineer in texas", "questions_asked": []}
-    if res2.get("__interrupt__"):
-        payload = getattr(res2["__interrupt__"][0], "value", {})
-        qa["questions_asked"] = payload.get("questions", []) if isinstance(payload, dict) else []
-        qa["answers_given"] = {
-            "role": "Senior Backend Software Engineer",
-            "location": "Austin, Texas",
-        }
-        res2 = await graph.ainvoke(Command(resume=qa["answers_given"]), config=cfg2, context=ctx)
-    if res2.get("brief") is not None:
-        _write_dir(
-            ambig_dir,
-            res2["brief"],
-            "clarification_qa.json",
-            {
-                **qa,
-                "mode": "live",
-                "retry_count": res2.get("retry_count", 0),
-                "indexed_market_count": res2.get("indexed_market_count", 0),
-                "fetched_count": len(res2.get("raw_postings") or []),
-            },
+    if only in {"all", "ambiguous"}:
+        ambig_dir = _reset_dir(samples_root / "ambiguous_engineer_texas")
+        cfg2 = {"configurable": {"thread_id": "sample-ambiguous"}}
+        res2 = await graph.ainvoke({"raw_request": "engineer in texas"}, config=cfg2, context=ctx)
+        qa: dict[str, Any] = {"original_request": "engineer in texas", "questions_asked": []}
+        if res2.get("__interrupt__"):
+            payload = getattr(res2["__interrupt__"][0], "value", {})
+            qa["questions_asked"] = payload.get("questions", []) if isinstance(payload, dict) else []
+            qa["answers_given"] = {
+                "role": "Senior Backend Software Engineer",
+                "location": "Austin, Texas",
+            }
+            res2 = await graph.ainvoke(Command(resume=qa["answers_given"]), config=cfg2, context=ctx)
+        if res2.get("brief") is not None:
+            _write_dir(
+                ambig_dir,
+                res2["brief"],
+                "clarification_qa.json",
+                {
+                    **qa,
+                    "mode": "live",
+                    "retry_count": res2.get("retry_count", 0),
+                    "indexed_market_count": res2.get("indexed_market_count", 0),
+                    "fetched_count": len(res2.get("raw_postings") or []),
+                },
+            )
+
+    # 3. Niche sparse scenario (demonstrates bounded broaden_search retry loop)
+    if only in {"all", "niche"}:
+        niche_dir = _reset_dir(samples_root / "niche_k8s_boise")
+        res3 = await graph.ainvoke(
+            {"raw_request": "Kubernetes Platform Engineer in Boise, Idaho"},
+            config={"configurable": {"thread_id": "sample-niche"}},
+            context=ctx,
         )
+        if res3.get("brief") is not None:
+            _write_dir(
+                niche_dir,
+                res3["brief"],
+                "run_log.json",
+                {
+                    "mode": "live",
+                    "raw_request": "Kubernetes Platform Engineer in Boise, Idaho",
+                    "retry_count": res3.get("retry_count", 0),
+                    "indexed_market_count": res3.get("indexed_market_count", 0),
+                    "fetched_count": len(res3.get("raw_postings") or []),
+                    "run_notes": res3.get("run_notes") or [],
+                },
+            )
 
 
 def main() -> None:
@@ -441,6 +467,12 @@ def main() -> None:
         "--mock",
         action="store_true",
         help="Use deterministic offline fixtures instead of calling live Gemini/SerpApi APIs.",
+    )
+    parser.add_argument(
+        "--only",
+        choices=["all", "clear", "ambiguous", "niche"],
+        default="all",
+        help="Which live sample(s) to regenerate.",
     )
     parser.add_argument(
         "--out-root",
@@ -459,8 +491,8 @@ def main() -> None:
         )
         print(f"Generated mock samples under {args.out_root}/")
     else:
-        asyncio.run(_run_live(args.out_root))
-        print(f"Generated live samples under {args.out_root}/")
+        asyncio.run(_run_live(args.out_root, only=args.only))
+        print(f"Generated live sample(s) ({args.only}) under {args.out_root}/")
 
 
 if __name__ == "__main__":
