@@ -606,3 +606,95 @@ def test_employer_name_suffix_and_case_dedupe() -> None:
         ("Trigent Software", 2),
         ("Citi", 1),
     ]
+
+
+def test_employer_suffix_strips_truncated_pvt_lt() -> None:
+    postings = [
+        JobPosting(id="t1", title="Data Analyst", company="Clock Edge Technologies Pvt Lt"),
+        JobPosting(id="t2", title="Data Analyst", company="Clock Edge Technologies Pvt. Ltd."),
+    ]
+    m = compute_market_metrics(postings, [], indexed_market_count=2, target_currency="INR")
+    assert m.unique_employers == 1
+    assert [(e.name, e.count) for e in m.top_employers] == [("Clock Edge Technologies", 2)]
+
+
+def test_verify_grounding_clamps_skills_to_max_skill_count() -> None:
+    postings = [JobPosting(id=f"s{i}", title="Data Analyst", company=f"Co{i}") for i in range(6)]
+    batches = [
+        BatchExtraction(
+            batch_index=0,
+            extractions=[
+                PostingExtraction(i=i, rel=True, relevance_score=3, skills=["SQL"] if i < 3 else [])
+                for i in range(6)
+            ],
+        )
+    ]
+    metrics = compute_market_metrics(postings, batches, indexed_market_count=6, target_currency="INR")
+    brief = MarketBrief(
+        role="Data Analyst",
+        location="Hyderabad",
+        country_code="in",
+        insights=[
+            Insight(
+                category="Top Skills",
+                statement="SQL appears in 3 of 6 postings.",
+                confidence="High",
+                supporting_postings_count=6,  # must clamp to max skill count = 3
+            )
+        ],
+    )
+    verified = verify_brief_grounding(brief, metrics)
+    assert verified.insights[0].supporting_postings_count == 3
+    assert verified.insights[0].confidence == "Low"
+
+
+def test_ensure_core_insights_fills_missing_demand_dimension() -> None:
+    from src.agent.metrics import ensure_core_insights
+
+    postings = [
+        JobPosting(
+            id=f"d{i}",
+            title="Data Analyst",
+            company=f"Co{i}",
+            salary_min=450_000 if i == 0 else None,
+            salary_max=450_000 if i == 0 else None,
+            currency="INR",
+        )
+        for i in range(6)
+    ]
+    batches = [
+        BatchExtraction(
+            batch_index=0,
+            extractions=[
+                PostingExtraction(i=i, rel=True, relevance_score=3, skills=["SQL"] if i < 3 else [])
+                for i in range(6)
+            ],
+        )
+    ]
+    metrics = compute_market_metrics(postings, batches, indexed_market_count=6, target_currency="INR")
+    initial = [
+        Insight(category="Compensation", statement="1 disclosed", confidence="Low", supporting_postings_count=1),
+        Insight(category="Skills", statement="SQL in 3", confidence="Low", supporting_postings_count=3),
+    ]
+    filled = ensure_core_insights(initial, metrics)
+    demand = next(i for i in filled if i.category == "Demand & Velocity")
+    assert demand.supporting_postings_count == 6
+    assert "6 matching postings" in demand.statement
+
+
+def test_audit_prose_flags_backwards_sourcing_from_postings() -> None:
+    from src.schemas import HiringOutlook
+
+    postings = [JobPosting(id=f"b{i}", title="Data Analyst", company=f"Co{i}") for i in range(6)]
+    metrics = compute_market_metrics(postings, [], indexed_market_count=6, target_currency="INR")
+    brief = MarketBrief(
+        role="Data Analyst",
+        location="Hyderabad",
+        country_code="in",
+        hiring_outlook=HiringOutlook(
+            label="Competitive",
+            reason="5 unique employers are actively sourcing from a limited pool of 6 relevant postings.",
+        ),
+    )
+    warnings = audit_prose_numbers(brief, metrics)
+    assert any("Backwards labor-market phrasing" in w for w in warnings)

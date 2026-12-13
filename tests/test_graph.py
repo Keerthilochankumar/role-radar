@@ -497,6 +497,31 @@ async def test_store_persists_currency_preference_across_threads() -> None:
     assert "Saved user currency preference: INR" in str(llm_second.last_intake_messages[-1].content)
 
 
+async def test_stored_currency_overrides_location_implied_currency() -> None:
+    store = InMemoryStore()
+    checkpointer = InMemorySaver()
+    await store.aput(("alex_us", "preferences"), "currency", {"currency": "USD"})
+    postings = [_make_posting(i, currency="INR") for i in range(16)]
+    llm = FakeLLM(
+        intake=IntakeAssessment(
+            role="Data Analyst",
+            location="Hyderabad, India",
+            country_code="in",
+            currency="INR",  # implied by location, NOT explicit user request
+            explicit_currency_preference=None,
+            is_clear=True,
+        )
+    )
+    graph = create_graph(checkpointer=checkpointer, store=store, llm_primary=llm)
+    with patch("src.agent.nodes.search_jobs", _fake_search_tool(postings, 16)):
+        result = await graph.ainvoke(
+            {"raw_request": "Data Analyst in Hyderabad"},
+            config={"configurable": {"thread_id": "thread-store-prio"}},
+            context=Context(user_id="alex_us"),
+        )
+    assert result["currency"] == "USD"
+
+
 async def test_web_search_fallback_runs_only_on_zero_postings() -> None:
     """web_search_fallback triggers after 2 broadening retries return 0 postings, never when >0."""
     # Case 1: 0 postings -> triggers web_search_fallback and produces Low-confidence brief

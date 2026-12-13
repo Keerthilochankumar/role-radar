@@ -24,6 +24,7 @@ from src.agent.metrics import (
     audit_prose_numbers,
     canonicalize_skill,
     compute_market_metrics,
+    ensure_core_insights,
     verify_brief_grounding,
 )
 from src.agent.node_helpers import (
@@ -149,8 +150,8 @@ def make_nodes(
         country_code = normalize_country_code(assessment.country_code or state.get("country_code"))
         currency = (
             explicit_cur
-            or (assessment.currency or "").strip().upper()
             or stored_currency
+            or (assessment.currency or "").strip().upper()
             or COUNTRY_TO_CURRENCY.get(country_code, "USD")
         )
         questions = [q.strip() for q in assessment.clarifying_questions if q.strip()][:3]
@@ -681,7 +682,7 @@ def make_nodes(
             summary=narrative.summary,
             hiring_outlook=narrative.hiring_outlook,
             recommendations=narrative.recommendations,
-            insights=narrative.insights,
+            insights=ensure_core_insights(narrative.insights, metrics),
             run_notes=BriefRunNotes(
                 questions_asked=questions,
                 answers_given=answers,
@@ -724,7 +725,7 @@ def make_nodes(
                             "summary": repaired.summary,
                             "hiring_outlook": repaired.hiring_outlook,
                             "recommendations": repaired.recommendations,
-                            "insights": repaired.insights,
+                            "insights": ensure_core_insights(repaired.insights, metrics),
                             "run_notes": brief.run_notes.model_copy(
                                 update={
                                     "token_usage": combined_tokens,

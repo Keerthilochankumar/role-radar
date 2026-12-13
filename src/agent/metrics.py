@@ -25,6 +25,7 @@ from src.agent.filters import (
 from src.agent.grounding import (
     audit_prose_numbers,
     compute_confidence,
+    ensure_core_insights,
     verify_brief_grounding,
 )
 from src.schemas import (
@@ -51,6 +52,7 @@ __all__ = [
     "compute_match_score",
     "convert_currency",
     "employment_type_matches",
+    "ensure_core_insights",
     "experience_matches",
     "filter_outliers_iqr",
     "location_match_tier",
@@ -306,7 +308,7 @@ def _resolve_relevant_postings(
 
 
 _CORP_SUFFIX_RE = re.compile(
-    r"(?:[\s,]+(?:private\s+limited|pvt\.?\s*ltd\.?|limited|ltd\.?|inc\.?|llc\.?|llp\.?|corp\.?|corporation|private|pvt\.?))+\s*$",
+    r"(?:[\s,]+(?:private\s+limited|pvt\.?\s*ltd?\.?|limited|ltd\.?|inc\.?|llc\.?|llp\.?|corp\.?|corporation|private|pvt\.?))+\s*$",
     re.IGNORECASE,
 )
 

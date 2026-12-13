@@ -1929,13 +1929,22 @@
 
       const rec = b.recommendations || {};
       const pills = (rec.top_skills_to_lead || []).map((s) => `<span class="badge b-indigo">${esc(s)}</span>`).join(" ");
-      const insRows = (b.insights || []).map((i) => `
+      const relTotal = Number(m.relevant_postings || 0);
+      const insRows = (b.insights || []).map((i) => {
+        const cnt = Number(i.supporting_postings_count || 0);
+        const isCompIns = /comp|salary|pay/i.test(i.category || "");
+        const confTip = isCompIns
+          ? "Compensation thresholds: High >= 15, Medium 5–14, Low < 5 disclosed postings"
+          : "General thresholds: High >= 40, Medium 15–39, Low < 15 supporting postings";
+        const denomHtml = relTotal > 0 ? `<span style="color:var(--muted);"> / ${relTotal}</span>` : "";
+        return `
         <tr>
           <th>${esc(i.category)}</th>
           <td data-label="Insight">${esc(i.statement)}</td>
-          <td data-label="Confidence"><span class="badge ${confBadge(i.confidence)}">${esc(i.confidence)}</span></td>
-          <td data-label="Postings" style="font-family:var(--mono);">${Number(i.supporting_postings_count || 0)}</td>
-        </tr>`).join("");
+          <td data-label="Confidence"><span class="badge ${confBadge(i.confidence)}" title="${esc(confTip)}">${esc(i.confidence)}</span></td>
+          <td data-label="Postings" style="font-family:var(--mono);white-space:nowrap;"><strong>${cnt}</strong>${denomHtml}</td>
+        </tr>`;
+      }).join("");
 
       const audit = [
         `<li><strong>Indexed / Fetched / Pre-filter / Analyzed:</strong> ${rn.indexed_market_count ?? 0} / ${rn.total_fetched ?? 0} / ${m.pre_filter_relevant_count ?? m.relevant_postings ?? 0} / ${rn.postings_analyzed ?? 0}</li>`,
