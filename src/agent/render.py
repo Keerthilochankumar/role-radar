@@ -107,6 +107,14 @@ def render_brief_markdown(brief: MarketBrief) -> str:
             lines.append(f"- **Top Employers:** {emp_str}")
         for note in comp.notes:
             lines.append(f"- _Note:_ {note}")
+        if comp.external_benchmark_summary:
+            lines.append(f"- **External Pay Reference (Directional):** {comp.external_benchmark_summary}")
+            if comp.external_benchmark_sources:
+                src_links = ", ".join(
+                    f"[{url.split('/')[2] if '://' in url else url}]({url})"
+                    for url in comp.external_benchmark_sources[:4]
+                )
+                lines.append(f"- **Pay Reference Sources:** {src_links}")
     else:
         lines.append("_Detailed quantitative metrics unavailable._")
     lines.append("")

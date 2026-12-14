@@ -194,6 +194,8 @@ class CompensationMetrics(BaseModel):
     max_val: float | None = None
     outliers_removed: int = 0
     notes: list[str] = Field(default_factory=list)
+    external_benchmark_summary: str = ""
+    external_benchmark_sources: list[str] = Field(default_factory=list)
 
 
 class SkillStat(BaseModel):

@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
@@ -702,3 +702,48 @@ async def test_route_after_merge_broadens_when_relevant_below_threshold() -> Non
     assert res["merged_metrics"].relevant_postings == 6
     # Latest batch_index wins — SQL/Python must not be triple-counted across retries.
     assert res["merged_metrics"].top_skills[0].count == 6
+
+
+async def test_comp_only_web_benchmark_runs_when_zero_salaries_disclosed() -> None:
+    """When relevant_postings > 0 but disclosed_count == 0, gather external pay benchmark once."""
+    class _CompBenchLLM(FakeLLM):
+        async def ainvoke(self, messages: Any, *args: Any, **kwargs: Any) -> AIMessage:
+            return AIMessage(
+                content="Glassdoor and AmbitionBox report INR 600,000 to INR 1,200,000 annually for Data Analysts in Bangalore."
+            )
+
+    postings = [
+        {**_make_posting(i, currency="INR"), "salary_min": None, "salary_max": None}
+        for i in range(16)
+    ]
+    llm = _CompBenchLLM(
+        intake=IntakeAssessment(
+            role="Data Analyst",
+            location="Bangalore",
+            country_code="in",
+            is_clear=True,
+        )
+    )
+    graph = create_graph(checkpointer=InMemorySaver(), store=InMemoryStore(), llm_primary=llm)
+    web_mock = AsyncMock(
+        return_value=(
+            "- Glassdoor: Data Analyst in Bangalore earns INR 600,000 - INR 1,200,000/yr.",
+            ["https://www.glassdoor.co.in/Salaries/bangalore-data-analyst", "https://www.ambitionbox.com/profile/data-analyst-salary"],
+            None,
+        )
+    )
+    with (
+        patch("src.agent.nodes.search_jobs", _fake_search_tool(postings, 16)),
+        patch("src.agent.nodes.fetch_serpapi_web_search", web_mock),
+    ):
+        res = await graph.ainvoke(
+            {"raw_request": "Data Analyst, Bangalore"},
+            config={"configurable": {"thread_id": "t-comp-bench"}},
+        )
+
+    comp = res["brief"].metrics.compensation
+    assert comp.disclosed_count == 0
+    assert "600,000" in comp.external_benchmark_summary
+    assert len(comp.external_benchmark_sources) == 2
+    assert "External Pay Reference (Directional)" in res["brief_markdown"]
+    web_mock.assert_awaited_once()

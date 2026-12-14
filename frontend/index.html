@@ -887,6 +887,25 @@
     .brief-sec-body .kpi-grid { margin: 0; }
     .brief-sec-body .range-card { margin: 14px 0 0; }
     .brief-sec-body .charts-row { margin: 0; }
+    .ext-pay-card {
+      margin-top: 14px;
+      border: 1px solid color-mix(in srgb, var(--indigo) 30%, var(--line));
+      background: var(--indigo-bg);
+      border-radius: var(--r-sm);
+      padding: 12px 14px;
+      display: grid; gap: 6px;
+    }
+    .ext-pay-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ext-pay-title { font-size: 0.78rem; font-weight: 700; color: var(--indigo); }
+    .ext-pay-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .ext-pay-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface);
+      color: var(--indigo); font-size: 0.7rem; font-weight: 600;
+      text-decoration: none;
+    }
+    .ext-pay-link:hover { border-color: var(--indigo); text-decoration: underline; }
 
     @media (max-width: 560px) { .filter-row { grid-template-columns: 1fr; } }
 
@@ -2002,6 +2021,21 @@
             </div>
             <div class="range-track"><div class="range-iqr" style="left:${p25}%;width:${p75 - p25}%"></div><div class="range-med" style="left:${med}%"></div></div>
             <div class="range-ends"><span>Min ${esc(fmtMoney(comp.min_val, cur))}</span><span>Max ${esc(fmtMoney(comp.max_val, cur))}</span></div>
+          </div>`;
+      } else if (comp.disclosed_count === 0 && comp.external_benchmark_summary) {
+        const srcHtml = (comp.external_benchmark_sources || []).slice(0, 4).map((url) => {
+          let host = url;
+          try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (_) {}
+          return `<a class="ext-pay-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)} &#8599;</a>`;
+        }).join("");
+        rangeHtml = `
+          <div class="ext-pay-card">
+            <div class="ext-pay-head">
+              <span class="ext-pay-title">External Market Pay Reference (0 postings disclosed pay)</span>
+              <span class="badge b-indigo">Directional</span>
+            </div>
+            <p style="margin:0;font-size:0.83rem;color:var(--ink);">${esc(comp.external_benchmark_summary)}</p>
+            ${srcHtml ? `<div class="ext-pay-sources">${srcHtml}</div>` : ""}
           </div>`;
       }
 

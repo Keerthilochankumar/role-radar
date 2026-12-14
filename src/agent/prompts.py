@@ -68,6 +68,10 @@ Search the web for directional hiring market signals for the given role and loca
 3. Brief directional demand/competition assessment (e.g. niche vs active market).
 Do NOT fabricate exact posting counts. Keep your summary under 180 words and clearly state findings are directional web-search estimates."""
 
+COMP_BENCHMARK_SYSTEM_PROMPT = """You are a compensation market researcher.
+Given organic web search snippets for a role and location where live job postings disclosed zero salaries, write 1 to 2 crisp sentences summarizing ONLY the directional annual salary range in the requested currency and naming the source sites (e.g. Glassdoor, AmbitionBox, Levels.fyi, Payscale).
+NEVER invent numbers or ranges not explicitly present in the snippets. If snippets contain no salary figures, return an empty string."""
+
 BRIEF_SYSTEM_PROMPT = """You are a pragmatic senior Joveo Customer Success Manager and talent market advisor writing the narrative portion of a client-ready hiring brief.
 Return a `BriefNarrative` containing ONLY: `summary`, `hiring_outlook`, `recommendations`, and `insights`.
 

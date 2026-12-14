@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import re
 import time
@@ -45,6 +46,7 @@ from src.agent.node_helpers import (
 from src.agent.prompts import (
     BATCH_EXTRACT_SYSTEM_PROMPT,
     BRIEF_SYSTEM_PROMPT,
+    COMP_BENCHMARK_SYSTEM_PROMPT,
     FETCH_SYSTEM_PROMPT,
     INTAKE_SYSTEM_PROMPT,
     PLAN_SYSTEM_PROMPT,
@@ -334,7 +336,7 @@ def make_nodes(
         async def _invoke_one(raw_args: dict[str, Any]) -> dict[str, Any] | Exception:
             call_args = dict(raw_args)
             call_args["country"] = normalize_country_code(str(call_args.get("country") or plan.country_code))
-            floor_rpp = 20 if cap >= 20 else 1
+            floor_rpp = 30 if cap >= 30 else (20 if cap >= 20 else 1)
             call_args["results_per_page"] = min(50, max(floor_rpp, int(call_args.get("results_per_page") or 30)))
 
             # On retry after 0 postings, drop work_mode/experience keywords so EU/niche queries recover.
@@ -561,19 +563,98 @@ def make_nodes(
             ]
         return merge_out
 
-    async def web_search_fallback(state: ScoutState) -> dict[str, Any]:
-        """Backup-only web fallback invoked when 0 matching postings remain."""
+    async def web_search_fallback(
+        state: ScoutState, runtime: Runtime[Context] | None = None
+    ) -> dict[str, Any]:
+        """Web fallback for 0 postings OR comp-only web benchmark when 0 salaries were disclosed."""
         t0 = time.perf_counter()
         role = (state.get("role") or state.get("raw_request") or "target role").strip()
         location = (state.get("location") or "").strip()
         currency = state.get("currency") or "USD"
+        country_code = normalize_country_code(state.get("country_code"))
+        metrics = state.get("merged_metrics")
+        comp_only = bool(
+            metrics is not None
+            and metrics.relevant_postings > 0
+            and metrics.compensation.disclosed_count == 0
+        )
+
+        if comp_only and metrics is not None:
+            store = runtime.store if runtime else None
+            query = f"{role} {location} average annual salary {currency} Glassdoor Levels.fyi AmbitionBox".strip()
+            cache_key = hashlib.sha256(f"{query.lower()}|{country_code}".encode()).hexdigest()[:32]
+            snippets, sources, serp_warn = "", [], None
+
+            if store is not None:
+                cached = await store_get(store, ("cache", "serpapi_pay"), cache_key)
+                if isinstance(cached, dict) and (time.time() - float(cached.get("ts") or 0.0)) < 6 * 3600:
+                    snippets = str(cached.get("snippets") or "")
+                    sources = list(cached.get("sources") or [])
+
+            if not snippets:
+                snippets, sources, serp_warn = await fetch_serpapi_web_search(
+                    query, country=country_code, num_results=5
+                )
+                if snippets and store is not None:
+                    await store_put(
+                        store,
+                        ("cache", "serpapi_pay"),
+                        cache_key,
+                        {"ts": time.time(), "snippets": snippets, "sources": sources[:5]},
+                    )
+
+            notes: list[str] = []
+            if serp_warn:
+                notes.append(serp_warn)
+            summary_text = ""
+            usage: dict[str, int] = {}
+            if snippets and web_model is not None:
+                try:
+                    sum_msg = await web_model.ainvoke(
+                        [
+                            SystemMessage(content=COMP_BENCHMARK_SYSTEM_PROMPT),
+                            HumanMessage(
+                                content=(
+                                    f"Target role: {role}\nLocation: {location or 'unspecified'}\n"
+                                    f"Reporting currency: {currency}\nWeb search snippets:\n{snippets}"
+                                )
+                            ),
+                        ]
+                    )
+                    usage = merge_token_usage(usage, _extract_token_usage(sum_msg))
+                    summary_text = _extract_msg_text(sum_msg)
+                except Exception as exc:  # noqa: BLE001 — never crash comp benchmark
+                    notes.append(f"External pay benchmark summarization unavailable: {exc}")
+
+            if summary_text:
+                notes.append(
+                    "0 postings disclosed salary; gathered directional external pay benchmark from web sources."
+                )
+                updated_comp = metrics.compensation.model_copy(
+                    update={
+                        "external_benchmark_summary": summary_text,
+                        "external_benchmark_sources": sources[:5],
+                    }
+                )
+                metrics = metrics.model_copy(update={"compensation": updated_comp})
+
+            return {
+                "merged_metrics": metrics,
+                "web_fallback_context": summary_text,
+                "web_fallback_sources": sources[:5],
+                "web_fallback_ran": True,
+                "run_notes": notes,
+                "token_usage": usage,
+                "node_latencies_ms": {"web_search_fallback": elapsed_ms(t0)},
+            }
+
         active = get_filters(state).active_summary()
-        notes: list[str] = [
+        notes = [
             "No matching job postings remained after broadening retries/filters; triggered web fallback (directional, Low confidence)."
         ]
         fallback_text = ""
-        sources: list[str] = []
-        usage: dict[str, int] = {}
+        sources = []
+        usage = {}
 
         if web_model is not None:
             base_prompt = (
@@ -600,7 +681,6 @@ def make_nodes(
                 notes.append(f"Gemini Google Search grounding unavailable: {exc}")
 
             if not fallback_text:
-                country_code = normalize_country_code(state.get("country_code"))
                 snippets, serp_sources, serp_warn = await fetch_serpapi_web_search(
                     f"{role} {location} salary skills job market".strip(), country=country_code
                 )
@@ -805,7 +885,7 @@ def route_after_merge(state: ScoutState) -> str:
         rel = int(getattr(metrics, "relevant_postings", 0))
         if rel < settings.min_relevant_postings and retry_count < settings.max_retries:
             return "broaden_search"
-        if rel == 0 and not state.get("web_fallback_ran"):
+        if (rel == 0 or metrics.compensation.disclosed_count == 0) and not state.get("web_fallback_ran"):
             return "web_search_fallback"
     return "write_brief"
 
