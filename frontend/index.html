@@ -71,6 +71,14 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    @keyframes nodePulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(37, 99, 235, 0.3)); }
+      50% { filter: drop-shadow(0 0 11px rgba(37, 99, 235, 0.72)); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
     .anim-in { animation: fadeSlideUp 0.32s var(--ease) both; }
     .kpi:nth-child(1) { animation: fadeSlideUp 0.32s var(--ease) 0ms both; }
     .kpi:nth-child(2) { animation: fadeSlideUp 0.32s var(--ease) 55ms both; }
@@ -89,6 +97,32 @@
       border-top-color: #ffffff; border-radius: 50%;
       animation: spin 0.7s linear infinite;
       vertical-align: -2px; margin-right: 7px;
+    }
+    .inline-spinner {
+      display: inline-block; width: 11px; height: 11px;
+      border: 2px solid color-mix(in srgb, var(--indigo) 28%, transparent);
+      border-top-color: var(--indigo); border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: -1px; margin-right: 6px;
+    }
+
+    /* Skeleton Loader */
+    .skel-card { display: grid; gap: 14px; }
+    .skel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .skel-line {
+      height: 12px; border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface2) 25%, color-mix(in srgb, var(--line) 65%, var(--surface2)) 50%, var(--surface2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+    .skel-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    @media (max-width: 820px) { .skel-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .skel-box {
+      height: 76px; border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: linear-gradient(90deg, var(--surface2) 25%, color-mix(in srgb, var(--line) 55%, var(--surface2)) 50%, var(--surface2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
     }
 
     /* CRM Breadcrumb, Employer Avatars & Toast */
@@ -588,6 +622,14 @@
     }
     .flow-node.paused .fn-icon { stroke: var(--warn); }
     .flow-node.paused .fn-label { fill: var(--warn); }
+    .flow-node.running .fn-box {
+      stroke: var(--indigo);
+      stroke-width: 2.2;
+      animation: nodePulse 1.3s ease-in-out infinite;
+    }
+    .flow-node.running .fn-icon { stroke: var(--indigo); }
+    .flow-node.running .fn-label { fill: var(--indigo); font-weight: 700; }
+    .flow-node.running .fn-port { stroke: var(--indigo); fill: var(--indigo); }
     .flow-status {
       display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 8px;
@@ -911,7 +953,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; }
-      .topbar, .rail, #history-bar, #progress-card, #hitl-card, .tabs-bar, #toast, #error-banner { display: none !important; }
+      .topbar, .rail, #history-bar, #progress-card, #brief-skeleton, #hitl-card, .tabs-bar, #toast, #error-banner { display: none !important; }
       .workspace { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       .stage, .panel, .subcard, .kpi, .range-card, .brief-section { box-shadow: none !important; }
       .brief-section { break-inside: avoid; margin-bottom: 12px; }
@@ -1154,7 +1196,7 @@
         <div class="flow-canvas-wrap">
           <svg id="flow-svg" class="flow-svg" viewBox="0 0 920 256" role="img" aria-label="Market research progress diagram">
             <defs>
-              <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <linearGradient id="flowGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="920" y2="0">
                 <stop offset="0%" stop-color="#2563eb"/>
                 <stop offset="100%" stop-color="#059669"/>
               </linearGradient>
@@ -1175,6 +1217,25 @@
       </section>
 
       <div id="error-banner" class="banner hidden" role="alert"></div>
+
+      <!-- Loading Skeleton Card -->
+      <section id="brief-skeleton" class="panel skel-card hidden" aria-busy="true" aria-label="Generating market brief">
+        <div class="skel-head">
+          <div style="display:grid;gap:7px;width:55%;">
+            <div class="skel-line" style="height:18px;width:80%;"></div>
+            <div class="skel-line" style="width:55%;"></div>
+          </div>
+          <span class="badge b-indigo"><span class="inline-spinner" aria-hidden="true"></span>Building Brief</span>
+        </div>
+        <div class="skel-line" style="width:94%;"></div>
+        <div class="skel-line" style="width:78%;"></div>
+        <div class="skel-kpis">
+          <div class="skel-box"></div>
+          <div class="skel-box"></div>
+          <div class="skel-box"></div>
+          <div class="skel-box"></div>
+        </div>
+      </section>
 
       <!-- Empty State -->
       <div id="empty-state" class="panel empty-state">
@@ -1271,6 +1332,7 @@
       brief: null, briefMarkdown: "", postings: [], postingsScope: "matched",
       totalDurationMs: 0, tokenUsage: {}, estimatedCostUsd: 0,
       history: [], runCache: {}, activeController: null,
+      runStartedAt: 0, elapsedTimer: null,
     };
     const $ = (id) => document.getElementById(id);
 
@@ -1643,6 +1705,7 @@
       state.estimatedCostUsd = 0;
       $("hitl-card").classList.add("hidden");
       $("progress-card").classList.add("hidden");
+      $("brief-skeleton").classList.add("hidden");
       $("output-card").classList.add("hidden");
       $("empty-state").classList.remove("hidden");
       renderHistoryTabs();
@@ -1705,6 +1768,7 @@
       state.tokenUsage = data.token_usage || {};
       state.estimatedCostUsd = Number(data.estimated_cost_usd || 0);
       $("progress-card").classList.add("hidden");
+      $("brief-skeleton").classList.add("hidden");
       $("hitl-card").classList.add("hidden");
       renderBrief();
       renderHistoryTabs();
@@ -1812,7 +1876,37 @@
       globe: `<circle r="6.8"/><path d="M-6.8,0 H6.8 M0,-6.8 C3,-3 3,3 0,6.8 M0,-6.8 C-3,-3 -3,3 0,6.8"/>`,
       check: `<path d="M-5.5,0.5 L-1.5,4.5 L6,-4"/>`,
     };
-    const flowState = { nodes: {}, edges: new Set(), retries: 0 };
+    const flowState = { nodes: {}, edges: new Set(), retries: 0, runningNode: null };
+    const NEXT_NODE_HINT = {
+      intake_request: "plan_search",
+      clarify_with_user: "plan_search",
+      plan_search: "fetch_postings",
+      approve_plan: "fetch_postings",
+      fetch_postings: "analyze_batch",
+      broaden_search: "fetch_postings",
+      analyze_batch: "merge_analysis",
+      merge_analysis: "write_brief",
+      web_search_fallback: "write_brief",
+    };
+
+    function startElapsedTimer(reset = true) {
+      if (reset || !state.runStartedAt) state.runStartedAt = Date.now();
+      clearInterval(state.elapsedTimer);
+      const tick = () => {
+        const sec = (Date.now() - state.runStartedAt) / 1000;
+        $("flow-elapsed").textContent = `${sec.toFixed(1)}s elapsed`;
+      };
+      tick();
+      state.elapsedTimer = setInterval(tick, 100);
+    }
+    function stopElapsedTimer() {
+      clearInterval(state.elapsedTimer);
+      state.elapsedTimer = null;
+    }
+    function setFlowBadgeRunning(text = "Running") {
+      $("flow-badge").innerHTML = `<span class="inline-spinner" aria-hidden="true"></span>${esc(text)}`;
+      $("flow-badge").className = "badge b-indigo";
+    }
 
     function renderFlowGraph() {
       const guides = $("flow-guides"), edgesG = $("flow-edges"), nodesG = $("flow-nodes");
@@ -1825,16 +1919,19 @@
       }).join("");
       nodesG.innerHTML = FLOW_NODES.map((n) => {
         const st = flowState.nodes[n.id] || {};
-        const cls = `flow-node ${n.terminal ? "terminal" : ""} ${st.status || ""}`;
+        const isRunning = flowState.runningNode === n.id && st.status !== "paused";
+        const cls = `flow-node ${n.terminal ? "terminal" : ""} ${isRunning ? "running" : (st.status || "")}`;
         const shape = n.shape === "diamond"
           ? `<g transform="rotate(45)"><rect class="fn-box" x="-18" y="-18" width="36" height="36" rx="7"/></g>`
           : `<rect class="fn-box" x="-24" y="-24" width="48" height="48" rx="12"/><rect class="fn-inner" x="-16" y="-16" width="32" height="32" rx="8"/>`;
         const pOff = n.shape === "diamond" ? 26 : 24;
         const ports = `<circle class="fn-port" cx="${-pOff}" cy="0" r="2.6"/><circle class="fn-port" cx="${pOff}" cy="0" r="2.6"/>`;
-        const tVal = st.durationMs != null ? fmtMs(st.durationMs) : (n.id === "broaden_search" && flowState.retries > 0 ? `×${flowState.retries}` : "");
+        const tVal = n.id === "broaden_search"
+          ? (flowState.retries > 0 ? `×${flowState.retries}` : "")
+          : (st.durationMs != null ? fmtMs(st.durationMs) : "");
         const isTop = n.y < 80;
         const labelHtml = isTop
-          ? `<text class="fn-label" y="${tVal ? -39 : -31}">${esc(n.label)}</text>${tVal ? `<text class="fn-time" y="-28">${esc(tVal)}</text>` : ""}`
+          ? `<text class="fn-label" y="${tVal ? -42 : -32}">${esc(n.label)}</text>${tVal ? `<text class="fn-time" y="-30">${esc(tVal)}</text>` : ""}`
           : `<text class="fn-label" y="36">${esc(n.label)}</text>${tVal ? `<text class="fn-time" y="47">${esc(tVal)}</text>` : ""}`;
         return `<g class="${cls}" transform="translate(${n.x},${n.y})">${shape}${ports}<g class="fn-icon">${FLOW_ICONS[n.icon] || ""}</g>${labelHtml}</g>`;
       }).join("");
@@ -1844,10 +1941,10 @@
       flowState.nodes = {};
       flowState.edges = new Set();
       flowState.retries = 0;
-      $("flow-badge").textContent = "Running";
-      $("flow-badge").className = "badge b-indigo";
-      $("flow-latest").textContent = "Starting pipeline…";
-      $("flow-elapsed").textContent = "";
+      flowState.runningNode = "intake_request";
+      setFlowBadgeRunning("Running");
+      $("flow-latest").innerHTML = `<span class="inline-spinner" aria-hidden="true"></span><strong>Request Intake</strong> — Analyzing role, location, and filters…`;
+      startElapsedTimer(true);
       renderFlowGraph();
     }
 
@@ -1892,12 +1989,19 @@
         if (flowState.nodes.merge_analysis && !flowState.edges.has("merge_analysis->web_search_fallback")) {
           flowState.edges.add("merge_analysis->write_brief");
         }
+        flowState.runningNode = null;
+        stopElapsedTimer();
         $("flow-badge").textContent = "Complete";
         $("flow-badge").className = "badge b-ok";
-      }
-      if (status === "paused") {
+      } else if (status === "paused") {
+        flowState.runningNode = null;
+        stopElapsedTimer();
         $("flow-badge").textContent = "Needs Input";
         $("flow-badge").className = "badge b-warn";
+      } else {
+        setFlowBadgeRunning("Running");
+        if (node === "plan_search" && state.requirePlanApproval) flowState.runningNode = "approve_plan";
+        else flowState.runningNode = NEXT_NODE_HINT[node] || null;
       }
       renderFlowGraph();
     }
@@ -1919,8 +2023,8 @@
       $("progress-card").classList.remove("hidden");
       $("empty-state").classList.add("hidden");
       const label = NODE_LABELS[node] || node;
-      $("flow-latest").innerHTML = `<strong>${esc(label)}</strong> — ${esc(summary)}`;
-      if (durationMs != null) $("flow-elapsed").textContent = fmtMs(durationMs);
+      const spinHtml = status === "done" && node !== "write_brief" ? `<span class="inline-spinner" aria-hidden="true"></span>` : "";
+      $("flow-latest").innerHTML = `${spinHtml}<strong>${esc(label)}</strong> — ${esc(summary)}`;
       updateFlowGraph(node, status, durationMs);
       const list = $("steps-list");
       const timeHtml = durationMs != null ? `<span class="tl-ms">${esc(fmtMs(durationMs))}</span>` : "";
@@ -2271,6 +2375,7 @@
         ).join("");
       }
       $("empty-state").classList.add("hidden");
+      $("brief-skeleton").classList.add("hidden");
       $("hitl-card").classList.remove("hidden");
       if (state.threadId) savePausedRun(state.threadId, state.userId, payload);
       addStep(state.interruptType === "approve_plan" ? "approve_plan" : "clarify_with_user", "Waiting for input...", "paused");
@@ -2282,6 +2387,10 @@
         state.activeController = null;
       }
       clearPausedRun();
+      stopElapsedTimer();
+      flowState.runningNode = null;
+      renderFlowGraph();
+      $("brief-skeleton").classList.add("hidden");
       $("flow-badge").textContent = "Cancelled";
       $("flow-badge").className = "badge b-muted";
       $("flow-latest").textContent = "Request cancelled by user.";
@@ -2329,7 +2438,12 @@
             else if (evName === "interrupt") renderHitlForm(data.payload);
             else if (evName === "complete") {
               clearPausedRun();
+              stopElapsedTimer();
+              $("brief-skeleton").classList.add("hidden");
               $("hitl-card").classList.add("hidden");
+              if (data.total_duration_ms > 0) {
+                $("flow-elapsed").textContent = `Total: ${fmtMs(data.total_duration_ms)}`;
+              }
               state.brief = data.brief; state.briefMarkdown = data.brief_markdown || "";
               state.postings = data.postings || []; state.totalDurationMs = data.total_duration_ms || 0;
               state.tokenUsage = data.token_usage || {}; state.estimatedCostUsd = data.estimated_cost_usd || 0;
@@ -2345,11 +2459,21 @@
               renderBrief();
               loadProfilePreferences();
               loadProfileHistory(state.threadId);
-            } else if (evName === "error") showError(data.message || "Run failed.");
+            } else if (evName === "error") {
+              stopElapsedTimer();
+              flowState.runningNode = null;
+              renderFlowGraph();
+              $("brief-skeleton").classList.add("hidden");
+              showError(data.message || "Run failed.");
+            }
           }
         }
       } catch (err) {
         if (err && err.name === "AbortError") return;
+        stopElapsedTimer();
+        flowState.runningNode = null;
+        renderFlowGraph();
+        $("brief-skeleton").classList.add("hidden");
         showError(err.message || "Network error while streaming run.");
       } finally {
         if (state.activeController === controller) state.activeController = null;
@@ -2365,6 +2489,8 @@
       clearError();
       state.requirePlanApproval = $("approve-plan-checkbox").checked;
       $("steps-list").innerHTML = "";
+      $("progress-card").classList.remove("hidden");
+      $("brief-skeleton").classList.remove("hidden");
       resetFlowGraph();
       $("hitl-card").classList.add("hidden");
       $("output-card").classList.add("hidden");
@@ -2395,6 +2521,12 @@
       }
       clearPausedRun();
       $("hitl-card").classList.add("hidden");
+      $("brief-skeleton").classList.remove("hidden");
+      flowState.runningNode = state.interruptType === "approve_plan" ? "fetch_postings" : "plan_search";
+      setFlowBadgeRunning("Running");
+      $("flow-latest").innerHTML = `<span class="inline-spinner" aria-hidden="true"></span><strong>${esc(NODE_LABELS[flowState.runningNode] || "Resuming")}</strong> — Resuming market research…`;
+      startElapsedTimer(false);
+      renderFlowGraph();
       consumeSse(`/runs/${encodeURIComponent(state.threadId)}/resume`, {
         resume_value: resumeValue, user_id: state.userId, require_plan_approval: state.requirePlanApproval,
       });
