@@ -1,6 +1,4 @@
 .env
-*.sqlite*
-user_prefs.json
 __pycache__/
 .venv/
 .pytest_cache/
@@ -10,3 +8,6 @@ __pycache__/
 dist/
 *.egg-info/
 .env.local
+
+.vercel
+.env*

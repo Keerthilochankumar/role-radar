@@ -28,9 +28,7 @@ class Settings(BaseSettings):
     serpapi_max_pages: int = 5
     serpapi_timeout_seconds: float = 15.0
 
-    sqlite_path: str = "checkpoints.sqlite"
     database_url: str = ""
-    local_store_path: str = "user_prefs.json"
 
     langsmith_tracing: bool = False
     langsmith_api_key: str = ""

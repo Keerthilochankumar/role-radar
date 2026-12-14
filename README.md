@@ -7,8 +7,8 @@ A human-in-the-loop **LangGraph** agent that turns a hiring request (for example
 ## Key Features
 
 - **Explicit LangGraph `StateGraph`** with typed `ScoutState`, `Context` runtime schema, and pluggable persistence (`open_persistence()`):
-  - **Postgres** (`AsyncPostgresSaver` + `AsyncPostgresStore` via health-checked `AsyncConnectionPool`) when `DATABASE_URL` is set.
-  - **SQLite + `JsonFileStore`** (`checkpoints.sqlite` + `user_prefs.json`) locally when unset.
+  - **PostgreSQL** (`AsyncPostgresSaver` + `AsyncPostgresStore` via health-checked `AsyncConnectionPool`) when `DATABASE_URL` is set.
+  - **Zero-setup In-Memory Fallback** (`InMemorySaver` + `InMemoryStore`) locally when `DATABASE_URL` is unset.
   - Explicitly allowlisted `JsonPlusSerializer` (`_ALLOWED_MSGPACK_MODULES` in `src/persistence.py`) for warning-free, strict-ready checkpoint deserialization.
 - **True Human-in-the-Loop (`interrupt()` + `Command(resume=...)`)**:
   - Ambiguous requests pause at a pure, side-effect-free `clarify_with_user` node with 1–3 targeted questions.
@@ -58,7 +58,7 @@ flowchart TD
 | Layer | File | Responsibility |
 | --- | --- | --- |
 | Config | `src/config.py` | `Settings` loaded from `.env` via `pydantic-settings` |
-| Persistence | `src/persistence.py` | Postgres (`AsyncConnectionPool`) or local SQLite + `JsonFileStore` |
+| Persistence | `src/persistence.py` | PostgreSQL (`AsyncConnectionPool`) with zero-setup `InMemorySaver` / `InMemoryStore` fallback |
 | Schemas | `src/schemas.py` | Flat Pydantic v2 models (`SearchFilters`, `JobPosting`, `FilterRelaxation`, `MarketBrief`, etc.) |
 | LLM Layer | `src/agent/llm.py` | 3-tier Gemini factory, structured output retry/fallback, token & USD cost estimation |
 | Jobs Tool | `src/tools/serpapi.py` & `src/tools/jobs.py` | Async SerpApi Google Jobs client (`HTTP 400` location recovery, `429`/`5xx` backoff), organic web backup, `@tool search_jobs` |
@@ -91,7 +91,7 @@ cp .env.example .env
 Set your keys in `.env`:
 - `GOOGLE_API_KEY` — Gemini Developer API key (defaults: `PRIMARY_MODEL=gemini-3.5-flash-lite`, `NARRATIVE_MODEL=gemini-2.5-flash`, `FALLBACK_MODEL=gemini-2.5-flash`)
 - `SERPAPI_API_KEY` — SerpApi Google Jobs key (250 free searches/month, no credit card required)
-- Optional: `DATABASE_URL` for Postgres, `LOCAL_STORE_PATH` (default `user_prefs.json`)
+- Optional: `DATABASE_URL` for PostgreSQL persistence (omit for zero-setup in-memory mode)
 
 ### 2. Run the CLI
 

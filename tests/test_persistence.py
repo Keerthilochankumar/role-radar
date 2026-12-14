@@ -1,32 +1,28 @@
-"""Persistence layer tests: JsonFileStore restart survival and Postgres pool routing."""
+"""Persistence layer tests: in-memory fallback and Postgres pool routing."""
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.store.memory import InMemoryStore
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from src.config import Settings
-from src.persistence import JsonFileStore, _build_checkpoint_serde, open_persistence
+from src.persistence import _build_checkpoint_serde, open_persistence
 from src.schemas import MarketBrief, SearchFilters
 
 
-async def test_json_file_store_persists_across_instances(tmp_path: Path) -> None:
-    store_file = tmp_path / "user_prefs.json"
-    store1 = JsonFileStore(store_file)
-    await store1.aput(("recruiter-99", "preferences"), "currency", {"currency": "INR"})
-
-    assert store_file.exists()
-
-    # Simulate process restart with a brand new instance pointing to the same JSON file
-    store2 = JsonFileStore(store_file)
-    item = await store2.aget(("recruiter-99", "preferences"), "currency")
-    assert item is not None
-    assert item.value == {"currency": "INR"}
+async def test_open_persistence_falls_back_to_memory_when_no_database_url() -> None:
+    cfg = Settings(_env_file=None, database_url="")
+    async with open_persistence(cfg) as (backend, saver, store):
+        assert backend == "memory"
+        assert isinstance(saver, InMemorySaver)
+        assert isinstance(store, InMemoryStore)
+        assert isinstance(saver.serde, JsonPlusSerializer)
 
 
 async def test_open_persistence_routes_to_postgres_when_database_url_set() -> None:

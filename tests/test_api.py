@@ -322,19 +322,6 @@ async def test_run_history_list_reopen_isolation_and_delete() -> None:
         assert after.json()["runs"] == []
 
 
-async def test_json_file_store_adelete_persists_to_disk(tmp_path: Any) -> None:
-    from src.persistence import JsonFileStore
-
-    store_file = tmp_path / "prefs.json"
-    store = JsonFileStore(store_file)
-    await store.aput(("priya_in", "preferences"), "currency", {"currency": "GBP"})
-    await store.adelete(("priya_in", "preferences"), "currency")
-    await store.adelete(("priya_in", "preferences"), "nonexistent")  # idempotent
-
-    reloaded = JsonFileStore(store_file)
-    assert await reloaded.aget(("priya_in", "preferences"), "currency") is None
-
-
 def test_frontend_has_no_dangling_dom_ids_or_removed_helpers() -> None:
     import re
     from pathlib import Path

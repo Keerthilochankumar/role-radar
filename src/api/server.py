@@ -433,7 +433,7 @@ def create_app(
             return
 
         settings = get_settings()
-        # ponytail: single open_persistence selector (Postgres when DATABASE_URL set, else SQLite + JSON)
+        # ponytail: single open_persistence selector (Postgres when DATABASE_URL set, else in-memory)
         async with open_persistence(settings) as (backend, saver, resolved_store):
             app.state.checkpointer = saver
             app.state.store = resolved_store
