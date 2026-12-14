@@ -7,7 +7,7 @@ I chose an explicit **LangGraph `StateGraph`** with a typed `ScoutState`, a sepa
 The central design bet is **LLMs for ambiguity and extraction, pure Python for every number**:
 - **Why not let the LLM compute stats?** In early trials, LLMs invented rounded salaries, misstated percentages (e.g., calling `3/5` `"80.0%"`), and inflated `1/1` into market-wide claims. Moving all math (`metrics.py`), filtering/re-ranking (`filters.py`), and confidence enforcement (`grounding.py`) into deterministic Python eliminated arithmetic hallucinations while keeping the brief prompt small.
 - **Why 3-tier model routing (`llm.py`)?** Batch JD extraction accounts for ~75% of input tokens. Routing extraction/planning to **`gemini-3.5-flash-lite`** and keeping **`gemini-2.5-flash`** for ambiguity detection, executive prose, and failover cuts cost roughly in half (~`$0.001–$0.002`/brief) without sacrificing narrative quality.
-- **Why plain Postgres / SQLite + `Store` instead of `pgvector`?** Currency preferences and the 6-hour SerpApi query cache are exact key/value lookups scoped by namespace. Adding embeddings would add operational cost and fuzzy false positives with zero gain for structured recruiting filters.
+- **Why plain Postgres / SQLite + `Store` instead of `pgvector`?** Currency preferences, per-profile brief history, and the 6-hour SerpApi query/pay caches are exact key/value lookups scoped by namespace. Adding embeddings would add operational cost and fuzzy false positives with zero gain for structured recruiting filters.
 - **Why SerpApi Google Jobs?** Adzuna's free account was gated to 25 Pending Activation calls; SerpApi gives 250 free monthly searches with no card and rich `job_highlights`. I keep every module small and focused (`llm.py`, `filters.py`, `metrics.py`, `grounding.py`, `node_helpers.py`, `nodes.py`) so each decision can be walked through live.
 
 ## 2. Human-in-the-Loop
@@ -24,7 +24,7 @@ Both pause nodes are intentionally **pure (no LLM, API, or timing calls before `
 2. **Page budget vs. sample depth:** SerpApi returns 10 postings per page; fetching 20+ pages per brief burns free-tier credits fast. I cap pages per query (`results_per_page=30` floor, `serpapi_max_pages=2` in samples) and accept smaller samples as an explicit cost/latency trade-off.
 3. **Post-fetch filtering trade-off:** Google Jobs deprecated static `chips`/`ltype` parameters in favor of dynamic per-query `uds` tokens. I filter `work_mode`, `max_days_old`, and city/metro aliases post-fetch, which can starve a small pool and trigger progressive relaxation (logged in Run Notes).
 4. **Employer & skill string drift:** Corporate suffixes and abbreviations (`Trigent Software Private Limited` vs. `TRIGENT SOFTWARE PRIVATE`, `RN` vs. `Registered Nurse`) still slip past static rules when phrasing is unusual; the regex normalizer and optional `SkillSynonymMap` pass reduce, not eliminate, splits.
-5. **Static FX & missing salary disclosures:** Currency conversion uses a static FX table (`FX_RATES_TO_USD`) for offline reproducibility, and many job boards simply omit pay (yielding `0%`–`50%` disclosure).
+5. **Static FX & missing salary disclosures:** Currency conversion uses a static FX table (`FX_RATES_TO_USD`) for offline reproducibility, and many job boards simply omit pay (yielding `0%`–`50%` disclosure; when `0%` disclose pay, a directional External Pay Reference with clickable web source links is shown separately without fabricating posting-level medians).
 
 ## 4. What's Next
 
