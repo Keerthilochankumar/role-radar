@@ -10,10 +10,39 @@ from contextlib import AsyncExitStack, asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.store.memory import InMemoryStore
 
 from src.config import Settings, get_settings
+
+_ALLOWED_MSGPACK_MODULES: tuple[tuple[str, str], ...] = (
+    ("src.schemas", "SearchFilters"),
+    ("src.schemas", "IntakeAssessment"),
+    ("src.schemas", "SearchPlan"),
+    ("src.schemas", "JobPosting"),
+    ("src.schemas", "PostingExtraction"),
+    ("src.schemas", "BatchExtraction"),
+    ("src.schemas", "SkillMerge"),
+    ("src.schemas", "SkillSynonymMap"),
+    ("src.schemas", "FilterRelaxation"),
+    ("src.schemas", "CompensationMetrics"),
+    ("src.schemas", "EmployerStat"),
+    ("src.schemas", "CategoryStat"),
+    ("src.schemas", "SkillStat"),
+    ("src.schemas", "MarketMetrics"),
+    ("src.schemas", "HiringOutlook"),
+    ("src.schemas", "Recommendations"),
+    ("src.schemas", "Insight"),
+    ("src.schemas", "BriefRunNotes"),
+    ("src.schemas", "BriefNarrative"),
+    ("src.schemas", "MarketBrief"),
+)
+
+
+def _build_checkpoint_serde() -> JsonPlusSerializer:
+    """Allowlist all Pydantic schema models in LangGraph msgpack checkpoint serialization."""
+    return JsonPlusSerializer(allowed_msgpack_modules=_ALLOWED_MSGPACK_MODULES)
 
 
 # ponytail: lightweight local JSON-backed Store so preferences survive restarts without Postgres
@@ -141,7 +170,8 @@ async def open_persistence(
             await pool.open()
             stack.push_async_callback(pool.close)
 
-            saver: Any = AsyncPostgresSaver(pool)
+            serde = _build_checkpoint_serde()
+            saver: Any = AsyncPostgresSaver(pool, serde=serde)
             store: Any = AsyncPostgresStore(pool)
             await saver.setup()
             await store.setup()
@@ -150,5 +180,6 @@ async def open_persistence(
             saver = await stack.enter_async_context(
                 AsyncSqliteSaver.from_conn_string(cfg.sqlite_path)
             )
+            saver.serde = _build_checkpoint_serde()
             store = JsonFileStore(cfg.local_store_path)
             yield ("sqlite", saver, store)
