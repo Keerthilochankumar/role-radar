@@ -132,6 +132,14 @@ _CITY_TO_REGIONS: dict[str, tuple[str, ...]] = {
     "denver": ("co", "colorado"),
     "atlanta": ("ga", "georgia"),
     "des moines": ("ia", "iowa"),
+    "london": ("greater london", "surrey", "berkshire", "hertfordshire", "essex", "kent", "middlesex"),
+    "manchester": ("greater manchester", "lancashire", "cheshire"),
+    "toronto": ("on", "ontario", "gta"),
+    "vancouver": ("bc", "british columbia"),
+    "sydney": ("nsw", "new south wales"),
+    "melbourne": ("vic", "victoria"),
+    "berlin": ("brandenburg",),
+    "munich": ("bavaria", "bayern"),
 }
 
 _REMOTE_LOCATION_TOKENS: tuple[str, ...] = ("anywhere", "work from home", "remote")

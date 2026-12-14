@@ -2,100 +2,122 @@
   "role": "Senior Backend Software Engineer",
   "location": "Austin, Texas",
   "country_code": "us",
-  "generated_at": "2026-12-13T17:50:41.074312+00:00",
-  "summary": "The talent market for Senior Backend Software Engineers in Austin, Texas shows moderate activity with 24 relevant postings analyzed from 19 unique employers out of 48 total fetched. Market freshness is notable with 11 postings added in the last 7 days.",
+  "generated_at": "2026-12-14T13:20:49.237667+00:00",
+  "summary": "The market for Senior Backend Software Engineers in Austin, Texas features 40 relevant matching postings driven by 31 unique employers. Hiring velocity is active with 14 postings added in the last 7 days, while compensation shows a 42.5 percent disclosure rate.",
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "The market features 19 unique employers competing for a limited pool of 24 relevant postings, with a 7-day posting velocity of 45.8% and a median disclosed salary of $175,000."
+    "reason": "Demand is distributed across 31 unique employers for 40 matching postings, with 14 new roles posted in the last 7 days and a disclosed median salary of $163,038 creating steady competition for talent."
   },
   "recommendations": {
     "suggested_title": "Senior Backend Software Engineer",
-    "salary_band": "$162,500 - $190,000 (P25 to P75 range based on 9 disclosed postings)",
+    "salary_band": "$150,800 - $180,000 (Median: $163,038 based on 17 disclosed postings)",
     "top_skills_to_lead": [
       "Python",
-      "Kubernetes",
+      "Java",
       "AWS",
+      "REST",
       "Go",
-      "Java"
+      "Kubernetes"
     ],
-    "ad_strategy_note": "Highlight cloud-native infrastructure and distributed systems experience, specifically calling out Python, Kubernetes, and AWS which appear in over 29% of relevant postings."
+    "ad_strategy_note": "Highlight cloud infrastructure and core backend languages like Python, Java, and Go in job descriptions to capture the attention of active candidates in the Austin market."
   },
   "insights": [
     {
-      "category": "Salary Disclosure",
-      "statement": "Compensation is disclosed in 9 out of 24 relevant postings, representing a 37.5% disclosure rate with a median salary of $175,000.",
+      "category": "Demand & Velocity",
+      "statement": "Out of 40 relevant matching postings from 31 unique employers, 14 were posted in the last 7 days and 31 in the last 30 days.",
+      "confidence": "High",
+      "supporting_postings_count": 40
+    },
+    {
+      "category": "Compensation",
+      "statement": "Compensation is disclosed in 17 out of 40 postings (42.5 percent disclosure rate), yielding a median annual salary of $163,038 with an interquartile range of $150,800 to $180,000.",
+      "confidence": "High",
+      "supporting_postings_count": 17
+    },
+    {
+      "category": "Top Skills",
+      "statement": "Python is the most frequently requested skill, appearing in 16 matching postings.",
       "confidence": "Medium",
-      "supporting_postings_count": 9
+      "supporting_postings_count": 16
     },
     {
-      "category": "Top Employers",
-      "statement": "Realtor.com and Qrypt are the most active employers in the market, each with 3 relevant postings.",
-      "confidence": "Low",
-      "supporting_postings_count": 6
-    },
-    {
-      "category": "Skill Demand",
-      "statement": "Python is the most requested skill, appearing in 10 of the 24 relevant postings.",
-      "confidence": "Low",
-      "supporting_postings_count": 10
+      "category": "Employer Mix",
+      "statement": "Product companies represent the dominant company type, accounting for 22 matching postings.",
+      "confidence": "Medium",
+      "supporting_postings_count": 22
     }
   ],
   "run_notes": {
     "questions_asked": [
-      "What specific type of engineer are you looking to hire?",
-      "Could you specify a city or more precise location within Texas?"
+      "What specific type of engineering role are you looking to fill?",
+      "Which city in Texas would you like to target for this position?"
     ],
     "answers_given": [
       "role: Senior Backend Software Engineer",
       "location: Austin, Texas"
     ],
-    "indexed_market_count": 48,
-    "total_fetched": 48,
-    "postings_analyzed": 24,
+    "indexed_market_count": 47,
+    "total_fetched": 47,
+    "postings_analyzed": 40,
     "retries_used": 0,
     "predicted_salaries_excluded": 0,
     "active_filters": {},
     "filter_relaxation": null,
     "assumptions": [
-      "Filtered out 22 out-of-area/remote-bleed posting(s) outside Austin.",
-      "Filtered out 1 posting(s) older than 30 days."
+      "Filtered out 3 out-of-area/remote-bleed posting(s) outside Austin."
     ],
     "warnings": [],
     "token_usage": {
-      "input_tokens": 16554,
-      "output_tokens": 6013,
-      "total_tokens": 22567
+      "input_tokens": 16396,
+      "output_tokens": 5549,
+      "total_tokens": 21945
     },
     "node_latencies_ms": {
-      "intake_request": 796.43,
-      "plan_search": 932.55,
-      "fetch_postings": 9012.4,
-      "analyze_batch": 10390.98,
-      "merge_analysis": 945.3,
-      "write_brief": 1940.82
+      "intake_request": 1560.66,
+      "plan_search": 1703.83,
+      "fetch_postings": 22326.3,
+      "analyze_batch": 10487.28,
+      "merge_analysis": 686.34,
+      "write_brief": 2491.35
     },
-    "estimated_cost_usd": 0.006091
+    "estimated_cost_usd": 0.005789
   },
   "metrics": {
-    "indexed_market_count": 48,
-    "total_fetched": 48,
-    "pre_filter_relevant_count": 47,
-    "relevant_postings": 24,
-    "posted_last_7d": 11,
-    "posted_last_30d": 20,
-    "freshness_7d_pct": 45.8,
-    "unique_employers": 19,
+    "indexed_market_count": 47,
+    "total_fetched": 47,
+    "pre_filter_relevant_count": 43,
+    "relevant_postings": 40,
+    "posted_last_7d": 14,
+    "posted_last_30d": 31,
+    "freshness_7d_pct": 35.0,
+    "unique_employers": 31,
     "top_employers": [
+      {
+        "name": "General Motors",
+        "count": 3
+      },
       {
         "name": "Realtor.com",
         "count": 3
       },
       {
-        "name": "Qrypt",
-        "count": 3
+        "name": "Charles Schwab",
+        "count": 2
+      },
+      {
+        "name": "Apple",
+        "count": 2
+      },
+      {
+        "name": "General Motors Company",
+        "count": 2
       },
       {
         "name": "PayPal",
+        "count": 2
+      },
+      {
+        "name": "DMS Vision",
         "count": 2
       },
       {
@@ -107,144 +129,134 @@
         "count": 1
       },
       {
-        "name": "Affirm",
-        "count": 1
-      },
-      {
-        "name": "Apple",
-        "count": 1
-      },
-      {
-        "name": "Charles Schwab",
-        "count": 1
-      },
-      {
-        "name": "Deloitte",
-        "count": 1
-      },
-      {
-        "name": "Atlassian",
+        "name": "Qrypt",
         "count": 1
       }
     ],
     "company_type_breakdown": [
       {
         "name": "product",
-        "count": 17,
-        "pct": 70.8
+        "count": 22,
+        "pct": 55.0
       },
       {
         "name": "enterprise",
-        "count": 3,
-        "pct": 12.5
-      },
-      {
-        "name": "startup",
-        "count": 3,
-        "pct": 12.5
+        "count": 9,
+        "pct": 22.5
       },
       {
         "name": "service",
-        "count": 1,
-        "pct": 4.2
+        "count": 5,
+        "pct": 12.5
+      },
+      {
+        "name": "staffing",
+        "count": 2,
+        "pct": 5.0
+      },
+      {
+        "name": "startup",
+        "count": 2,
+        "pct": 5.0
       }
     ],
     "compensation": {
       "currency": "USD",
       "period": "annual",
-      "disclosed_count": 9,
+      "disclosed_count": 17,
       "predicted_excluded_count": 0,
-      "disclosure_rate_pct": 37.5,
-      "median": 175000.0,
-      "p25": 162500.0,
-      "p75": 190000.0,
-      "min_val": 122500.0,
-      "max_val": 230000.0,
-      "outliers_removed": 0,
-      "notes": []
+      "disclosure_rate_pct": 42.5,
+      "median": 163038.0,
+      "p25": 150800.0,
+      "p75": 180000.0,
+      "min_val": 137500.0,
+      "max_val": 216536.0,
+      "outliers_removed": 1,
+      "notes": [
+        "Removed 1 outlier(s) via Tukey 1.5*IQR fence."
+      ]
     },
     "top_skills": [
       {
         "name": "Python",
-        "count": 10,
-        "pct": 41.7
-      },
-      {
-        "name": "Kubernetes",
-        "count": 8,
-        "pct": 33.3
-      },
-      {
-        "name": "AWS",
-        "count": 7,
-        "pct": 29.2
-      },
-      {
-        "name": "Go",
-        "count": 6,
-        "pct": 25.0
+        "count": 16,
+        "pct": 40.0
       },
       {
         "name": "Java",
-        "count": 5,
-        "pct": 20.8
+        "count": 15,
+        "pct": 37.5
       },
       {
-        "name": "Kotlin",
-        "count": 5,
-        "pct": 20.8
-      },
-      {
-        "name": "PostgreSQL",
-        "count": 4,
-        "pct": 16.7
-      },
-      {
-        "name": "GraphQL",
-        "count": 4,
-        "pct": 16.7
-      },
-      {
-        "name": "Kafka",
-        "count": 4,
-        "pct": 16.7
+        "name": "AWS",
+        "count": 11,
+        "pct": 27.5
       },
       {
         "name": "REST",
-        "count": 3,
-        "pct": 12.5
+        "count": 10,
+        "pct": 25.0
+      },
+      {
+        "name": "Go",
+        "count": 10,
+        "pct": 25.0
+      },
+      {
+        "name": "Kubernetes",
+        "count": 10,
+        "pct": 25.0
+      },
+      {
+        "name": "PostgreSQL",
+        "count": 9,
+        "pct": 22.5
+      },
+      {
+        "name": "Microservices",
+        "count": 7,
+        "pct": 17.5
+      },
+      {
+        "name": "Kafka",
+        "count": 7,
+        "pct": 17.5
       },
       {
         "name": "Redis",
-        "count": 3,
-        "pct": 12.5
+        "count": 7,
+        "pct": 17.5
       },
       {
-        "name": "Rust",
-        "count": 3,
-        "pct": 12.5
+        "name": "Spring Boot",
+        "count": 6,
+        "pct": 15.0
+      },
+      {
+        "name": "Kotlin",
+        "count": 6,
+        "pct": 15.0
       },
       {
         "name": "Distributed Systems",
-        "count": 3,
+        "count": 6,
+        "pct": 15.0
+      },
+      {
+        "name": "API Design",
+        "count": 5,
         "pct": 12.5
       },
       {
-        "name": "SQL",
-        "count": 2,
-        "pct": 8.3
-      },
-      {
-        "name": "Docker",
-        "count": 2,
-        "pct": 8.3
+        "name": "Google Cloud",
+        "count": 5,
+        "pct": 12.5
       }
     ],
     "active_filters": {},
     "filter_relaxation": null,
     "assumptions": [
-      "Filtered out 22 out-of-area/remote-bleed posting(s) outside Austin.",
-      "Filtered out 1 posting(s) older than 30 days."
+      "Filtered out 3 out-of-area/remote-bleed posting(s) outside Austin."
     ]
   }
 }

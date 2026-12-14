@@ -6,6 +6,6 @@
   "fetched_count": 3,
   "run_notes": [
     "Broaden retry 1: widened title variants to ['Kubernetes Platform Engineer', 'K8s Engineer', 'Cloud Platform Engineer'].",
-    "Broaden retry 2: widened distance_km=100, max_days_old=90."
+    "Broaden retry 2: sent lrad=100 km, max_days_old=90, widened location to 'Idaho'."
   ]
 }

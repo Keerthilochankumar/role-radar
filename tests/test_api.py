@@ -348,6 +348,9 @@ def test_frontend_has_no_dangling_dom_ids_or_removed_helpers() -> None:
     referenced_ids = set(re.findall(r'\$\("([^"]+)"\)', script))
     assert referenced_ids - dom_ids == set()
 
+    for required in ("@media print", "print-brief-btn", "cancel-run-btn"):
+        assert required in html
+
     for removed in (
         "renderRecentBriefs",
         "saveRecentBrief",

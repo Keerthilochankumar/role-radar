@@ -582,6 +582,8 @@ def test_metro_suburb_location_matching_and_scoring() -> None:
     assert location_match_tier("Naperville, IL", "Chicago") == "metro"
     assert location_match_tier("Round Rock, TX", "Austin, TX") == "metro"
     assert location_match_tier("Cedar Park, Texas", "Austin, TX") == "metro"
+    assert location_match_tier("Mississauga, ON", "Toronto") == "metro"
+    assert location_match_tier("Parramatta, NSW", "Sydney") == "metro"
     assert location_match_tier("Secunderabad, Telangana", "Bangalore") == "mismatch"
     assert location_match_tier("Dallas, TX", "Chicago, IL") == "mismatch"
 

@@ -30,5 +30,5 @@ Both pause nodes are intentionally **pure (no LLM, API, or timing calls before `
 
 - **Deeper sampling with cached pagination:** Fetch 3–5 pages (30–50+ postings) on primary markets and reuse the 6-hour `Store` cache so `Medium`/`High` confidence becomes the norm.
 - **Dynamic `uds` filter tokens:** Parse Google Jobs' per-query `filters[].parameters.uds` tokens when the extra SerpApi credit is acceptable.
-- **Live cached FX rates** and **cross-brief history** persisted in Postgres rather than `sessionStorage`.
+- **SSO authentication** (mapping IdP `sub` → `user_id`), **live cached FX rates**, and shareable read-only brief links.
 - **Leaner interview surface:** Keeping the core CLI + graph tests independent of the web UI so the architecture remains simple to demo and defend.

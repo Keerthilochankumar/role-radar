@@ -864,6 +864,18 @@
       display: grid; grid-template-columns: 1fr 180px; gap: 10px; margin-bottom: 12px;
     }
     @media (max-width: 560px) { .filter-row { grid-template-columns: 1fr; } }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .topbar, .rail, #history-bar, #progress-card, #hitl-card, .tabs-bar, #toast, #error-banner { display: none !important; }
+      .workspace { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .stage, .panel, .subcard, .kpi, .range-card { box-shadow: none !important; }
+      .panel { border: 0 !important; padding: 0 !important; }
+      #output-card { display: block !important; }
+      #panel-postings, #panel-json { display: none !important; }
+      #panel-brief { display: block !important; }
+      details.audit { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -1038,7 +1050,7 @@
                 <div>
                   <label for="f-currency" style="display:block;font-size:0.73rem;font-weight:600;color:var(--muted);margin-bottom:4px;">Currency</label>
                   <select id="f-currency">
-                    <option value="">Auto</option>
+                    <option id="f-currency-auto" value="">Auto</option>
                     <option value="USD">USD</option>
                     <option value="INR">INR</option>
                     <option value="GBP">GBP</option>
@@ -1074,6 +1086,7 @@
           </label>
 
           <button id="run-btn" type="submit" class="btn btn-primary">Generate Market Brief</button>
+          <button id="cancel-run-btn" type="button" class="btn btn-ghost hidden" style="width:100%;margin-top:8px;">Cancel Request</button>
         </form>
       </section>
 
@@ -1156,6 +1169,7 @@
             <button type="button" role="tab" id="tab-json" aria-selected="false">Raw JSON</button>
           </div>
           <div class="tab-actions">
+            <button id="print-brief-btn" type="button" class="btn btn-ghost">Print / PDF</button>
             <button id="copy-json-btn" type="button" class="btn btn-ghost">Copy JSON</button>
             <button id="download-md-btn" type="button" class="btn btn-ghost">Download MD</button>
             <button id="download-json-btn" type="button" class="btn btn-ghost">Download JSON</button>
@@ -1211,7 +1225,7 @@
       interruptType: null, clarifyQuestions: [],
       brief: null, briefMarkdown: "", postings: [], postingsScope: "matched",
       totalDurationMs: 0, tokenUsage: {}, estimatedCostUsd: 0,
-      history: [], runCache: {},
+      history: [], runCache: {}, activeController: null,
     };
     const $ = (id) => document.getElementById(id);
 
@@ -1464,6 +1478,7 @@
       $("profile-avatar").style.background = avatarColor(active.id);
       $("profile-label").textContent = active.name;
       const curPill = $("profile-currency-pill");
+      const autoOpt = $("f-currency-auto");
       if (state.savedCurrency) {
         curPill.textContent = state.savedCurrency;
         curPill.classList.remove("hidden");
@@ -1471,12 +1486,14 @@
         $("mem-currency-status").classList.remove("empty");
         $("mem-currency-select").value = state.savedCurrency;
         $("mem-currency-clear").classList.remove("hidden");
+        if (autoOpt) autoOpt.textContent = `Auto (Profile: ${state.savedCurrency})`;
       } else {
         curPill.classList.add("hidden");
         $("mem-currency-status").textContent = "Auto";
         $("mem-currency-status").classList.add("empty");
         $("mem-currency-select").value = "";
         $("mem-currency-clear").classList.add("hidden");
+        if (autoOpt) autoOpt.textContent = "Auto";
       }
       $("profile-list").innerHTML = profiles.map((p) => {
         const isAct = p.id === state.userId;
@@ -1545,7 +1562,33 @@
     $("mem-currency-select").addEventListener("change", (e) => updateProfileCurrency(e.target.value));
     $("mem-currency-clear").addEventListener("click", () => updateProfileCurrency(null));
 
+    const PAUSED_RUN_KEY = "tms-paused-run-v1";
+    function savePausedRun(threadId, userId, payload) {
+      try { sessionStorage.setItem(PAUSED_RUN_KEY, JSON.stringify({ threadId, userId, payload })); } catch (_) {}
+    }
+    function clearPausedRun() {
+      try { sessionStorage.removeItem(PAUSED_RUN_KEY); } catch (_) {}
+    }
+    async function restorePausedRunIfAny() {
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem(PAUSED_RUN_KEY) || "null"); } catch (_) {}
+      if (!saved || !saved.threadId || saved.userId !== state.userId) return;
+      try {
+        const res = await fetch(`/runs/${encodeURIComponent(saved.threadId)}?user_id=${encodeURIComponent(state.userId)}`);
+        if (!res.ok) { clearPausedRun(); return; }
+        const data = await res.json();
+        if (data.status === "interrupted") {
+          state.threadId = saved.threadId;
+          renderHitlForm(saved.payload);
+          showToast("Restored pending input");
+        } else {
+          clearPausedRun();
+        }
+      } catch (_) {}
+    }
+
     function resetStageToNew() {
+      clearPausedRun();
       state.threadId = null;
       state.brief = null;
       state.briefMarkdown = "";
@@ -1672,6 +1715,7 @@
     renderProfileUi();
     loadProfilePreferences();
     loadProfileHistory();
+    restorePausedRunIfAny();
     const ctypeBadgeCls = { product: "b-indigo", service: "b-teal", startup: "b-ok", enterprise: "b-indigo", staffing: "b-warn", unknown: "b-muted" };
 
     function showError(msg) { $("error-banner").textContent = msg; $("error-banner").classList.remove("hidden"); }
@@ -1862,15 +1906,49 @@
       const outTok = Number(state.tokenUsage.output_tokens || rn.token_usage?.output_tokens || 0);
       const cost = Number(state.estimatedCostUsd || rn.estimated_cost_usd || 0);
 
+      const FILTER_LABELS = {
+        experience_level: "Level",
+        experience: "Experience",
+        employment_type: "Role",
+        work_mode: "Work Mode",
+        company_type: "Company",
+        max_days_old: "Posted",
+        salary_min: "Min Salary",
+        salary_max: "Max Salary",
+        currency: "Currency",
+      };
+      const FILTER_VALS = {
+        entry: "Entry (0–2y)",
+        mid: "Mid (2–5y)",
+        senior: "Senior (5–8y)",
+        lead_staff: "Lead / Staff",
+        full_time: "Full-time",
+        part_time: "Part-time",
+        contract: "Contract",
+        internship: "Internship",
+        remote: "Remote",
+        hybrid: "Hybrid",
+        onsite: "On-site",
+        product: "Product",
+        service: "Service / IT",
+        startup: "Startup",
+        enterprise: "Enterprise",
+        staffing: "Staffing",
+      };
+      const fmtFilterVal = (k, v) => {
+        if (k === "max_days_old") return `Last ${v}d`;
+        return FILTER_VALS[String(v)] || String(v);
+      };
       const relax = m.filter_relaxation || rn.filter_relaxation || null;
       const relaxedKeys = (relax && relax.relaxed_keys) || {};
       const af = Object.entries(rn.active_filters || m.active_filters || {});
       const afHtml = af.length
         ? `<div class="filter-pills"><span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Filters:</span>${af.map(([k, v]) => {
+            const label = FILTER_LABELS[k] || k;
             if (Object.prototype.hasOwnProperty.call(relaxedKeys, k)) {
-              return `<span class="badge b-relaxed" title="Expanded from strict filter">${esc(k)}: ${esc(relaxedKeys[k])}</span>`;
+              return `<span class="badge b-relaxed" title="Expanded from strict filter">${esc(label)}: ${esc(relaxedKeys[k])}</span>`;
             }
-            return `<span class="badge b-indigo">${esc(k)}: ${esc(v)}</span>`;
+            return `<span class="badge b-indigo">${esc(label)}: ${esc(fmtFilterVal(k, v))}</span>`;
           }).join("")}</div>`
         : "";
       const relaxBannerHtml = relax
@@ -2093,14 +2171,36 @@
       }
       $("empty-state").classList.add("hidden");
       $("hitl-card").classList.remove("hidden");
+      if (state.threadId) savePausedRun(state.threadId, state.userId, payload);
       addStep(state.interruptType === "approve_plan" ? "approve_plan" : "clarify_with_user", "Waiting for input...", "paused");
     }
 
+    $("cancel-run-btn").addEventListener("click", () => {
+      if (state.activeController) {
+        state.activeController.abort();
+        state.activeController = null;
+      }
+      clearPausedRun();
+      $("flow-badge").textContent = "Cancelled";
+      $("flow-badge").className = "badge b-muted";
+      $("flow-latest").textContent = "Request cancelled by user.";
+      showToast("Request cancelled");
+    });
+
     async function consumeSse(url, body) {
+      if (state.activeController) state.activeController.abort();
+      const controller = new AbortController();
+      state.activeController = controller;
       $("run-btn").disabled = true; $("resume-btn").disabled = true;
+      $("cancel-run-btn").classList.remove("hidden");
       $("run-btn").innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>Generating brief…`;
       try {
-        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
         if (!res.ok) {
           let detail = `Request failed (${res.status})`;
           try { const err = await res.json(); if (err.detail) detail = typeof err.detail === "string" ? err.detail : JSON.stringify(err.detail); } catch (_) {}
@@ -2127,6 +2227,7 @@
             if (evName === "node_update") addStep(data.node, data.summary, "done", data.duration_ms ?? null);
             else if (evName === "interrupt") renderHitlForm(data.payload);
             else if (evName === "complete") {
+              clearPausedRun();
               $("hitl-card").classList.add("hidden");
               state.brief = data.brief; state.briefMarkdown = data.brief_markdown || "";
               state.postings = data.postings || []; state.totalDurationMs = data.total_duration_ms || 0;
@@ -2147,8 +2248,11 @@
           }
         }
       } catch (err) {
+        if (err && err.name === "AbortError") return;
         showError(err.message || "Network error while streaming run.");
       } finally {
+        if (state.activeController === controller) state.activeController = null;
+        $("cancel-run-btn").classList.add("hidden");
         $("run-btn").textContent = "Generate Market Brief";
         $("resume-btn").disabled = false; validateFilters();
       }
@@ -2188,6 +2292,7 @@
         state.clarifyQuestions.forEach((q, i) => { ans[q] = ($("clarify-" + i)?.value || "").trim(); });
         resumeValue = ans;
       }
+      clearPausedRun();
       $("hitl-card").classList.add("hidden");
       consumeSse(`/runs/${encodeURIComponent(state.threadId)}/resume`, {
         resume_value: resumeValue, user_id: state.userId, require_plan_approval: state.requirePlanApproval,
@@ -2200,6 +2305,11 @@
       a.download = name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 500);
     }
+    $("print-brief-btn").addEventListener("click", () => {
+      if (!state.brief) return;
+      selectTab($("tab-brief"));
+      window.print();
+    });
     $("download-md-btn").addEventListener("click", () => { if (state.briefMarkdown) { dl("market_brief.md", state.briefMarkdown, "text/markdown"); showToast("Downloaded market_brief.md"); } });
     $("download-json-btn").addEventListener("click", () => { if (state.brief) { dl("market_brief.json", JSON.stringify(state.brief, null, 2), "application/json"); showToast("Downloaded market_brief.json"); } });
     $("copy-json-btn").addEventListener("click", async () => {
